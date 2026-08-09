@@ -1995,7 +1995,13 @@
         synced.handoverDetails = composeHandoverDetailsForJob(synced);
         return synced;
     }
-    function serializeAdminJob(job) { const clean = { ...job }; delete clean.commissionSlipDataUrl; return clean; }
+    function serializeAdminJob(job) {
+        const clean = { ...job };
+        // ถ้ามี ref แยกแล้ว ไม่ฝังรูปซ้ำใน adminJobs
+        // ถ้าไม่มี ref ให้คง inline ไว้เป็น fallback เมื่อ Firebase Rules ยังไม่อนุญาต commissionSlips
+        if(clean.commissionSlipRef) delete clean.commissionSlipDataUrl;
+        return clean;
+    }
 
     function escapeRegexText(value) {
         return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -2719,7 +2725,12 @@
     function storeLocalSnapshot() {
         localStorage.setItem('ev_packages', JSON.stringify(packages));
         localStorage.setItem('ev_extras', JSON.stringify(extras));
-        const compactJobs = jobs.map(job => { const clean = { ...job }; if(clean.commissionSlipRef) delete clean.commissionSlipDataUrl; return clean; });
+        const compactJobs = jobs.map(job => {
+            const clean = { ...job };
+            // ห้ามรูปสลิปกิน localStorage แม้กำลังใช้ fallback
+            delete clean.commissionSlipDataUrl;
+            return clean;
+        });
         localStorage.setItem('ev_jobs', JSON.stringify(compactJobs));
         localStorage.setItem('ev_hide_stats', JSON.stringify(isStatsHidden));
         localStorage.setItem('ev_fiber_settings', JSON.stringify(fiberSettings));
@@ -4317,15 +4328,59 @@
         return raw.replace(/[.#$\[\]\/]/g, '_').slice(0, 180) || `slip-${Date.now()}`;
     }
     function getJobCommissionSlipRef(job) { return String(job?.commissionSlipRef || '').trim(); }
+    const commissionSlipInlineFallbackRefs = new Set();
+
+    function firebaseErrorCodeText(error) {
+        return String(error?.code || error?.name || '').toLowerCase();
+    }
+    function firebaseErrorMessageText(error) {
+        return String(error?.message || error || '').toLowerCase();
+    }
+    function isFirebasePermissionError(error) {
+        const code = firebaseErrorCodeText(error);
+        const message = firebaseErrorMessageText(error);
+        return code.includes('permission-denied')
+            || code.includes('permission_denied')
+            || message.includes('permission_denied')
+            || message.includes('permission denied')
+            || message.includes("client doesn't have permission");
+    }
+    function explainCommissionSlipError(error) {
+        const code = firebaseErrorCodeText(error);
+        const message = String(error?.message || '').trim();
+        if(isFirebasePermissionError(error)) {
+            return 'Firebase ยังไม่อนุญาตคลังรูป commissionSlips';
+        }
+        if(code.includes('network') || /network|offline|disconnected|failed to fetch/i.test(message)) {
+            return 'การเชื่อมต่อ Firebase หลุดหรืออินเทอร์เน็ตไม่เสถียร กรุณาลองอีกครั้ง';
+        }
+        return message || 'บันทึกรูปสลิปไม่สำเร็จ';
+    }
     async function saveCommissionSlipRecord(refId, dataUrl, fileName, uploadedAt) {
         if(!firebaseAuth.currentUser || currentUserRole !== 'admin') throw new Error('ไม่มีสิทธิ์บันทึกสลิป');
         const refKey = makeCommissionSlipRef(refId);
-        const record = { dataUrl:String(dataUrl || ''), fileName:String(fileName || 'slip.jpg'), uploadedAt:String(uploadedAt || new Date().toISOString()) };
-        await firebaseDb.ref(`${FIREBASE_ROOT}/commissionSlips/${refKey}`).set(record);
-        commissionSlipMemoryCache.set(refKey, record);
-        while(commissionSlipMemoryCache.size > 3) commissionSlipMemoryCache.delete(commissionSlipMemoryCache.keys().next().value);
-        return refKey;
+        const record = {
+            dataUrl:String(dataUrl || ''),
+            fileName:String(fileName || 'slip.jpg'),
+            uploadedAt:String(uploadedAt || new Date().toISOString())
+        };
+        try {
+            await firebaseDb.ref(`${FIREBASE_ROOT}/commissionSlips/${refKey}`).set(record);
+            commissionSlipInlineFallbackRefs.delete(refKey);
+            commissionSlipMemoryCache.set(refKey, record);
+            while(commissionSlipMemoryCache.size > 3) commissionSlipMemoryCache.delete(commissionSlipMemoryCache.keys().next().value);
+            return { refKey, storageMode:'separate', permissionFallback:false };
+        } catch(error) {
+            // Rules เดิมอาจยังอนุญาตเฉพาะ adminJobs/teamJobs
+            if(isFirebasePermissionError(error)) {
+                commissionSlipInlineFallbackRefs.add(refKey);
+                console.warn('commissionSlips permission denied; using inline fallback', error);
+                return { refKey:'', storageMode:'inline-fallback', permissionFallback:true, originalError:error };
+            }
+            throw error;
+        }
     }
+
     async function loadCommissionSlipRecord(refId) {
         const refKey = makeCommissionSlipRef(refId);
         if(commissionSlipMemoryCache.has(refKey)) return commissionSlipMemoryCache.get(refKey);
@@ -4352,12 +4407,22 @@
             if(!dataUrl) return;
             const batchId = String(job.commissionBatchId || `single-${job.id}`);
             const refKey = makeCommissionSlipRef(job.commissionSlipRef || batchId);
-            if(!groups.has(refKey)) groups.set(refKey, { refKey, batchId, dataUrl, fileName:job.commissionSlipFileName || 'slip.jpg', uploadedAt:job.commissionSlipUploadedAt || job.commissionPaidAt || new Date().toISOString() });
+            if(commissionSlipInlineFallbackRefs.has(refKey)) return;
+            if(!groups.has(refKey)) groups.set(refKey, {
+                refKey, batchId, dataUrl,
+                fileName:job.commissionSlipFileName || 'slip.jpg',
+                uploadedAt:job.commissionSlipUploadedAt || job.commissionPaidAt || new Date().toISOString()
+            });
         });
         if(groups.size === 0) return true;
+
         const updates = {};
         groups.forEach(group => {
-            updates[`${FIREBASE_ROOT}/commissionSlips/${group.refKey}`] = { dataUrl:group.dataUrl, fileName:group.fileName, uploadedAt:group.uploadedAt };
+            updates[`${FIREBASE_ROOT}/commissionSlips/${group.refKey}`] = {
+                dataUrl:group.dataUrl,
+                fileName:group.fileName,
+                uploadedAt:group.uploadedAt
+            };
             list.filter(job => String(job.commissionBatchId || `single-${job.id}`) === group.batchId).forEach(job => {
                 if(writeJobMetadata) {
                     updates[`${FIREBASE_ROOT}/adminJobs/${job.id}/commissionSlipRef`] = group.refKey;
@@ -4367,8 +4432,21 @@
                 }
             });
         });
-        await firebaseDb.ref().update(updates);
+
+        try {
+            await firebaseDb.ref().update(updates);
+        } catch(error) {
+            if(isFirebasePermissionError(error)) {
+                // migration สลิปห้ามทำให้การเปิดระบบหรือการเซฟงานทั้งระบบล้ม
+                groups.forEach(group => commissionSlipInlineFallbackRefs.add(group.refKey));
+                console.warn('commissionSlips migration blocked by Firebase Rules; keep inline fallback', error);
+                return false;
+            }
+            throw error;
+        }
+
         groups.forEach(group => {
+            commissionSlipInlineFallbackRefs.delete(group.refKey);
             list.filter(job => String(job.commissionBatchId || `single-${job.id}`) === group.batchId).forEach(job => {
                 job.commissionSlipRef = group.refKey;
                 job.commissionSlipFileName = group.fileName;
@@ -4829,47 +4907,87 @@ ${message}`);
         });
     }
 
-    async function compressCommissionSlip(file) {
-        const source = await readFileAsDataUrl(file);
-        const image = await new Promise((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = () => reject(new Error('เปิดรูปสลิปไม่สำเร็จ'));
-            img.src = source;
-        });
-        const maxSide = 1000;
-        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth || 1, image.naturalHeight || 1));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round((image.naturalWidth || 1) * scale));
-        canvas.height = Math.max(1, Math.round((image.naturalHeight || 1) * scale));
-        const ctx = canvas.getContext('2d', { alpha:false });
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0,0,canvas.width,canvas.height);
-        ctx.drawImage(image,0,0,canvas.width,canvas.height);
-        let quality = .72;
-        let dataUrl = canvas.toDataURL('image/jpeg', quality);
-        while(dataUrl.length > 500000 && quality > .42) {
-            quality -= .08;
-            dataUrl = canvas.toDataURL('image/jpeg', quality);
+    async function decodeCommissionSlipImage(file, source) {
+        try {
+            return await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('IMAGE_DECODE_FAILED'));
+                img.src = source;
+            });
+        } catch(firstError) {
+            if(typeof createImageBitmap === 'function') {
+                try { return await createImageBitmap(file); } catch(error) {}
+            }
+            const ext = String(file?.name || '').split('.').pop()?.toLowerCase() || '';
+            if(['heic','heif'].includes(ext) || /hei[cf]/i.test(String(file?.type || ''))) {
+                throw new Error('ไฟล์ HEIC/HEIF เครื่องนี้เปิดไม่ได้ กรุณาแคปหน้าจอสลิปหรือบันทึกเป็น JPG/PNG แล้วแนบใหม่');
+            }
+            throw new Error('เปิดรูปสลิปไม่สำเร็จ กรุณาใช้ JPG, PNG, WEBP หรือแคปหน้าจอสลิปแล้วลองใหม่');
         }
-        if(dataUrl.length > 700000) throw new Error('รูปยังมีขนาดใหญ่เกินไป กรุณาครอปเฉพาะตัวสลิปแล้วลองใหม่');
-        return dataUrl;
+    }
+
+    async function compressCommissionSlip(file) {
+        if(!file) throw new Error('ไม่พบไฟล์สลิป');
+        if(Number(file.size) > 25 * 1024 * 1024) {
+            throw new Error('รูปสลิปใหญ่เกิน 25 MB กรุณาแคปหน้าจอหรือเลือกรูปที่เล็กลง');
+        }
+        const source = await readFileAsDataUrl(file);
+        const image = await decodeCommissionSlipImage(file, source);
+        const sourceWidth = Number(image.naturalWidth || image.width) || 1;
+        const sourceHeight = Number(image.naturalHeight || image.height) || 1;
+        const maxPayload = 430000;
+        const sideTargets = [1100, 950, 820, 700, 600];
+        const qualities = [.76, .66, .56, .48, .40, .34];
+
+        for(const maxSide of sideTargets) {
+            const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+            canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+            const ctx = canvas.getContext('2d', { alpha:false });
+            if(!ctx) throw new Error('อุปกรณ์นี้ไม่สามารถเตรียมรูปสลิปได้');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+            for(const quality of qualities) {
+                const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                if(dataUrl && dataUrl.length <= maxPayload) {
+                    if(typeof image.close === 'function') { try { image.close(); } catch(error) {} }
+                    return dataUrl;
+                }
+            }
+        }
+        if(typeof image.close === 'function') { try { image.close(); } catch(error) {} }
+        throw new Error('ย่อรูปสลิปให้เล็กพอไม่สำเร็จ กรุณาแคปเฉพาะตัวสลิปแล้วลองใหม่');
     }
 
     async function handleCommissionSlipFile(event) {
-        const file = event?.target?.files?.[0];
+        const input = event?.target;
+        const file = input?.files?.[0];
         if(!file || (!pendingCommissionSlipBatchId && !pendingCommissionSlipJobIds.length)) return;
-        if(!String(file.type || '').startsWith('image/')) return alert('กรุณาเลือกรูปภาพสลิปเท่านั้น');
+
+        const fileName = String(file.name || '');
+        const mime = String(file.type || '').toLowerCase();
+        const extensionLooksLikeImage = /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(fileName);
+        if(!mime.startsWith('image/') && !extensionLooksLikeImage) {
+            if(input) input.value = '';
+            return alert('กรุณาเลือกรูปภาพสลิป เช่น JPG, PNG หรือรูปแคปหน้าจอ');
+        }
+
         try {
-            showSaveNotice('⏳ กำลังย่อรูปสลิปเพื่อบันทึก...', true);
+            showSaveNotice('⏳ กำลังเตรียมและย่อรูปสลิป...', true);
             pendingCommissionSlipDataUrl = await compressCommissionSlip(file);
-            pendingCommissionSlipFileName = file.name || 'slip.jpg';
+            pendingCommissionSlipFileName = fileName || 'slip.jpg';
             showCommissionSlipModal(pendingCommissionSlipBatchId, pendingCommissionSlipDataUrl, pendingCommissionSlipFileName, false);
         } catch(error) {
-            console.error(error);
+            console.error('Commission slip prepare error', error);
             pendingCommissionSlipDataUrl = '';
             pendingCommissionSlipFileName = '';
-            alert(error.message || 'เตรียมรูปสลิปไม่สำเร็จ');
+            alert(explainCommissionSlipError(error));
+        } finally {
+            if(input) input.value = '';
         }
     }
 
@@ -4908,7 +5026,83 @@ ${message}`);
     }
 
     async function openCommissionSlipViewer(batchId) {        const slipJob = getCommissionBatchSlip(batchId);        if(!slipJob) return showSaveNotice('ไม่พบรูปสลิปของชุดนี้', false);        pendingCommissionSlipJobIds = [];        pendingCommissionSlipBatchId = String(batchId);        const token = ++commissionSlipLoadToken;        const overlay = document.getElementById('commissionSlipOverlay');        const title = document.getElementById('commissionSlipTitle');        const subtitle = document.getElementById('commissionSlipSubtitle');        const preview = document.getElementById('commissionSlipPreview');        const note = document.getElementById('commissionSlipFileNote');        if(title) title.textContent = '🧾 กำลังโหลดสลิป';        if(subtitle) subtitle.textContent = 'ระบบดาวน์โหลดรูปจาก Firebase เฉพาะตอนเปิดดูเท่านั้น';        if(preview) preview.removeAttribute('src');        if(note) note.textContent = '⏳ กำลังโหลดรูป...';        document.getElementById('commissionSlipDialog')?.classList.add('commission-slip-view-only');        overlay?.classList.add('open');        try {            let record = null;            if(slipJob.commissionSlipDataUrl) {                record = { dataUrl:slipJob.commissionSlipDataUrl, fileName:slipJob.commissionSlipFileName || 'slip.jpg', uploadedAt:slipJob.commissionSlipUploadedAt || '' };            } else {                const refId = getJobCommissionSlipRef(slipJob);                if(!refId) throw new Error('ไม่พบตำแหน่งรูปสลิป');                record = await loadCommissionSlipRecord(refId);            }            if(token !== commissionSlipLoadToken) return;            if(!record?.dataUrl) throw new Error('ไม่พบไฟล์รูปสลิปใน Firebase');            showCommissionSlipModal(batchId, record.dataUrl, record.fileName || slipJob.commissionSlipFileName || 'slip.jpg', true);        } catch(error) {            console.error(error);            if(token !== commissionSlipLoadToken) return;            closeCommissionSlipModal();            showSaveNotice(`❌ ${error.message || 'โหลดรูปสลิปไม่สำเร็จ'}`, false);        }    }
-    async function confirmCommissionSlipPayment() {        if(currentUserRole !== 'admin') return;        const sourceBatchId = pendingCommissionSlipBatchId;        const dataUrl = pendingCommissionSlipDataUrl;        const fileName = pendingCommissionSlipFileName;        if((!sourceBatchId && !pendingCommissionSlipJobIds.length) || !dataUrl) return;        const batchJobs = getCommissionSlipTargetJobs(sourceBatchId).filter(job => !job.commissionPaidAt);        if(!batchJobs.length) return closeCommissionSlipModal();        const now = new Date().toISOString();        const team = resolveTeam(batchJobs[0]);        const finalBatchId = sourceBatchId === 'selected' || !sourceBatchId            ? `${team}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`            : sourceBatchId;        try {            const slipRef = await saveCommissionSlipRecord(finalBatchId, dataUrl, fileName, now);            batchJobs.forEach((job) => {                job.commissionBatchId = finalBatchId;                job.commissionPaidAt = now;                job.commissionSlipRef = slipRef;                job.commissionSlipFileName = fileName || 'slip.jpg';                job.commissionSlipUploadedAt = now;                delete job.commissionSlipDataUrl;                job.adminUpdatedAt = now;                job.updatedAt = now;            });            closeCommissionSlipModal();            resetCommissionSelection();            const view = document.getElementById('commissionViewSelect');            if(view) view.value = 'paid';            updateAllViews();            const saved = await saveData();            showSaveNotice(saved ? `✅ บันทึกสลิปแบบโหลดเมื่อเปิดดู และยืนยันเงินเข้าแล้ว ${batchJobs.length} งาน` : '⚠️ รูปสลิปบันทึกแล้ว แต่สถานะงานยังซิงก์ไม่สำเร็จ', saved);        } catch(error) {            console.error(error);            showSaveNotice(`❌ บันทึกรูปสลิปไม่สำเร็จ • ${error.message || 'ตรวจอินเทอร์เน็ต'}`, false);        }    }
+    async function confirmCommissionSlipPayment() {
+        if(currentUserRole !== 'admin') return;
+        const sourceBatchId = pendingCommissionSlipBatchId;
+        const dataUrl = pendingCommissionSlipDataUrl;
+        const fileName = pendingCommissionSlipFileName;
+        if((!sourceBatchId && !pendingCommissionSlipJobIds.length) || !dataUrl) return;
+
+        const batchJobs = getCommissionSlipTargetJobs(sourceBatchId).filter(job => !job.commissionPaidAt);
+        if(!batchJobs.length) return closeCommissionSlipModal();
+
+        const confirmButton = document.getElementById('commissionSlipConfirmButton');
+        if(confirmButton?.disabled) return;
+        if(confirmButton) {
+            confirmButton.disabled = true;
+            confirmButton.textContent = '⏳ กำลังบันทึกสลิป...';
+        }
+
+        const previousById = new Map(batchJobs.map(job => [String(job.id), cloneData(job)]));
+        const now = new Date().toISOString();
+        const team = resolveTeam(batchJobs[0]);
+        const finalBatchId = sourceBatchId === 'selected' || !sourceBatchId
+            ? `${team}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`
+            : sourceBatchId;
+
+        let slipSave = null;
+        try {
+            slipSave = await saveCommissionSlipRecord(finalBatchId, dataUrl, fileName, now);
+
+            batchJobs.forEach((job) => {
+                job.commissionBatchId = finalBatchId;
+                job.commissionPaidAt = now;
+                job.commissionSlipRef = slipSave.storageMode === 'separate' ? slipSave.refKey : '';
+                job.commissionSlipFileName = fileName || 'slip.jpg';
+                job.commissionSlipUploadedAt = now;
+                if(slipSave.storageMode === 'inline-fallback') {
+                    job.commissionSlipDataUrl = dataUrl;
+                } else {
+                    delete job.commissionSlipDataUrl;
+                }
+                job.adminUpdatedAt = now;
+                job.updatedAt = now;
+            });
+
+            updateAllViews();
+            const saved = await saveData();
+            if(!saved) {
+                jobs = jobs.map(job => previousById.has(String(job.id)) ? cloneData(previousById.get(String(job.id))) : job);
+                storeLocalSnapshot();
+                updateAllViews();
+                if(slipSave.storageMode === 'separate' && slipSave.refKey) {
+                    await deleteCommissionSlipRecord(slipSave.refKey).catch(error => console.warn('cleanup orphan slip failed', error));
+                }
+                throw new Error('บันทึกสถานะรับเงินขึ้น Firebase ไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง');
+            }
+
+            closeCommissionSlipModal();
+            resetCommissionSelection();
+            const view = document.getElementById('commissionViewSelect');
+            if(view) view.value = 'paid';
+            updateAllViews();
+
+            if(slipSave.permissionFallback) {
+                showSaveNotice(`✅ บันทึกสลิปและยืนยันเงินเข้าแล้ว ${batchJobs.length} งาน • ใช้โหมดสำรองเพราะ Firebase Rules ยังไม่อนุญาตคลังรูปแยก`, true);
+            } else {
+                showSaveNotice(`✅ บันทึกสลิปแบบโหลดเมื่อเปิดดู และยืนยันเงินเข้าแล้ว ${batchJobs.length} งาน`, true);
+            }
+        } catch(error) {
+            console.error('Commission slip save error', error);
+            showSaveNotice(`❌ ${explainCommissionSlipError(error)}`, false);
+        } finally {
+            if(confirmButton) {
+                confirmButton.disabled = false;
+                confirmButton.textContent = '✅ บันทึกสลิป • เงินเข้าแล้ว';
+            }
+        }
+    }
+
     async function markCommissionWorkReviewed(jobId) {
         if(currentUserRole !== 'admin') return;
         const job = jobs.find(item => Number(item.id) === Number(jobId));
