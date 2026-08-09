@@ -1910,6 +1910,11 @@
         if(normalizedName) keys.push(`name:${normalizedName}`);
         return [...new Set(keys)];
     }
+    function isLegacyGuessedBaseExtraItems(items) {
+        return Array.isArray(items) && items.length > 0 && items.every(item =>
+            /^legacy-(?:catalog|fiber|custom)-/i.test(String(item?.id || ''))
+        );
+    }
     function getJobBaseExtraItemsForSync(job) {
         if(Array.isArray(job?.baseExtraItems) && job.baseExtraItems.length) {
             return job.baseExtraItems.map(item => ({ ...item, name:String(item.name || '').trim(), customerPrice:Number(item.customerPrice) || 0, partnerPrice:Number(item.partnerPrice) || 0 })).filter(item => item.name);
@@ -2122,6 +2127,8 @@
                 job.customerName || '', job.phone || '', job.installDate || '', job.visitPeriod || '',
                 job.installAddress || '', job.mapLink || '', job.team || '',
                 job.packageName || '', Number(job.pkgCustomerPrice) || 0,
+                Number(job.handoverBaseExtraCustomerPrice) || 0,
+                JSON.stringify(Array.isArray(job.baseExtraItems) ? job.baseExtraItems.map(item => ({ name:item.name || '', customerPrice:Number(item.customerPrice) || 0 })) : null),
                 Number(job.extraCustomerPrice) || 0, Boolean(job.isCompleted),
                 Boolean(job.signature), job.handoverCustomer || '', job.handoverPhone || '',
                 job.handoverDetails || '', JSON.stringify(Array.isArray(job.siteExtras) ? job.siteExtras : []),
@@ -2161,7 +2168,34 @@
         publicData.team = resolveTeam(job);
         publicData.isCompleted = Boolean(job.isCompleted);
         publicData.statusUpdatedAt = job.statusUpdatedAt || '';
-        publicData.baseExtraItems = Array.isArray(job.baseExtraItems) ? job.baseExtraItems.map(item => ({ id:item.id ?? '', type:item.type || 'custom', name:String(item.name || '').trim(), extraId:item.extraId ?? null, meters:Number(item.meters) || 0, customerPrice:Number(item.customerPrice) || 0, partnerPrice:0 })).filter(item => item.name) : [];
+
+        // ส่งรายการย่อยไปฝั่งช่างเฉพาะเมื่อแอดมินมีรายการย่อยจริง ๆ เท่านั้น
+        // งานเก่าบางรายการมีเพียงชื่อรวม + ยอดรวม หากบังคับส่ง [] จะทำให้ rebuild ฝั่งช่างตีความว่า
+        // "แอดมินตั้งใจไม่มีรายการเพิ่ม" และรีเซ็ตยอดรวมเป็น 0 ได้
+        if (Object.prototype.hasOwnProperty.call(job || {}, 'baseExtraItems') && Array.isArray(job.baseExtraItems)) {
+            if (isLegacyGuessedBaseExtraItems(job.baseExtraItems)) {
+                const legacyName = String(job.handoverBaseExtraDetail || job.baseExtraItems.map(item => item?.name || '').filter(Boolean).join(' + ') || 'รายการเพิ่มเติมเดิม').trim();
+                const legacyCustomerTotal = Number(job.handoverBaseExtraCustomerPrice) || job.baseExtraItems.reduce((sum, item) => sum + (Number(item?.customerPrice) || 0), 0);
+                publicData.baseExtraItems = legacyCustomerTotal > 0 || legacyName ? [{
+                    id:'legacy-total-sync', type:'legacy-total', name:legacyName,
+                    customerPrice:legacyCustomerTotal, partnerPrice:0, legacyTotalOnly:true
+                }] : [];
+            } else {
+                publicData.baseExtraItems = job.baseExtraItems.map(item => ({
+                    id:item.id ?? '',
+                    type:item.type || 'custom',
+                    name:String(item.name || '').trim(),
+                    extraId:item.extraId ?? null,
+                    meters:Number(item.meters) || 0,
+                    customerPrice:Number(item.customerPrice) || 0,
+                    // ฝั่งช่างไม่จำเป็นต้องเห็นทุน/ค่าคอม แต่ราคาที่เก็บลูกค้าต้องตรงแอดมิน 100%
+                    partnerPrice:0,
+                    legacyTotalOnly:Boolean(item.legacyTotalOnly)
+                })).filter(item => item.name);
+            }
+        } else {
+            delete publicData.baseExtraItems;
+        }
         return publicData;
     }
 
@@ -3416,74 +3450,21 @@
     }
 
     function buildLegacyBaseExtraItems(detail, totalPartner, totalCustomer, team) {
-        const names = String(detail || '').split(/\s*\+\s*|\n+/).map(name => name.trim()).filter(Boolean);
-        const partnerTotal = Number(totalPartner) || 0;
-        const customerTotal = Number(totalCustomer) || 0;
-        if(names.length === 0) {
-            return (partnerTotal || customerTotal) ? [{
-                id: `legacy-${Date.now()}`,
-                type: 'legacy',
-                name: 'รายการเพิ่มเติมเดิม',
-                partnerPrice: partnerTotal,
-                customerPrice: customerTotal
-            }] : [];
-        }
-
-        const resolved = [];
-        const unresolved = [];
-        names.forEach((name) => {
-            const ext = extras.find(extra => String(extra.name || '').trim() === name);
-            const fiberMatch = name.match(/สายไฟเบอร์\s*16\s*เกิน\s*([\d.]+)\s*ม/i);
-            if(ext) {
-                resolved.push({
-                    id: `legacy-catalog-${Date.now()}-${resolved.length}`,
-                    type: 'catalog',
-                    extraId: ext.id,
-                    name,
-                    customerPrice: Number(ext.custPrice) || 0,
-                    partnerPrice: getExtraPartnerPriceForTeam(ext, team)
-                });
-            } else if(fiberMatch) {
-                const meters = Number(fiberMatch[1]) || 0;
-                resolved.push({
-                    id: `legacy-fiber-${Date.now()}-${resolved.length}`,
-                    type: 'fiber',
-                    meters,
-                    name,
-                    customerPrice: meters * (Number(fiberSettings.custPrice) || 0),
-                    partnerPrice: meters * getFiberPartnerUnitForTeam(team)
-                });
-            } else {
-                unresolved.push(name);
-            }
-        });
-
-        let knownCustomer = resolved.reduce((sum, item) => sum + (Number(item.customerPrice) || 0), 0);
-        let knownPartner = resolved.reduce((sum, item) => sum + (Number(item.partnerPrice) || 0), 0);
-        if(unresolved.length > 0) {
-            if(knownCustomer > customerTotal && knownCustomer > 0) {
-                const ratio = customerTotal / knownCustomer;
-                resolved.forEach(item => item.customerPrice = Math.max(0, Math.round(item.customerPrice * ratio)));
-                knownCustomer = resolved.reduce((sum, item) => sum + item.customerPrice, 0);
-            }
-            if(knownPartner > partnerTotal && knownPartner > 0) {
-                const ratio = partnerTotal / knownPartner;
-                resolved.forEach(item => item.partnerPrice = Math.max(0, Math.round(item.partnerPrice * ratio)));
-                knownPartner = resolved.reduce((sum, item) => sum + item.partnerPrice, 0);
-            }
-            resolved.push({
-                id: `legacy-custom-${Date.now()}`,
-                type: 'legacy',
-                name: unresolved.join(' + '),
-                customerPrice: Math.max(0, customerTotal - knownCustomer),
-                partnerPrice: Math.max(0, partnerTotal - knownPartner)
-            });
-        } else if(resolved.length > 0) {
-            const last = resolved[resolved.length - 1];
-            last.customerPrice = Math.max(0, (Number(last.customerPrice) || 0) + (customerTotal - knownCustomer));
-            last.partnerPrice = Math.max(0, (Number(last.partnerPrice) || 0) + (partnerTotal - knownPartner));
-        }
-        return resolved;
+        // งานเก่าไม่มีราคาต่อรายการที่เชื่อถือได้ มีเพียงข้อความรวมและยอดรวมจากแอดมิน
+        // ห้ามเดาราคาจาก catalog / สายไฟ / หารเฉลี่ย เพราะจะทำให้ฝั่งช่างเห็น 1,900 / 900 ฯลฯ
+        // ทั้งที่แอดมินไม่เคยกำหนดราคานั้น ให้เก็บเป็น "ก้อนเดียว" ด้วยยอดจริงของแอดมินแทน
+        const cleanDetail = String(detail || '').split(/\s*\+\s*|\n+/).map(name => name.trim()).filter(Boolean).join(' + ');
+        const partnerTotal = Math.max(0, Number(totalPartner) || 0);
+        const customerTotal = Math.max(0, Number(totalCustomer) || 0);
+        if(!cleanDetail && !partnerTotal && !customerTotal) return [];
+        return [{
+            id:`legacy-total-${Date.now()}`,
+            type:'legacy-total',
+            name:cleanDetail || 'รายการเพิ่มเติมเดิม',
+            partnerPrice:partnerTotal,
+            customerPrice:customerTotal,
+            legacyTotalOnly:true
+        }];
     }
 
     function appendExtraJob() {
@@ -3697,7 +3678,10 @@
             ? Number(job.handoverBaseExtraCustomerPrice) || 0
             : Math.max(0, (Number(job.extraCustomerPrice) || 0) - siteSums.customer);
 
-        jobBaseExtraItems = Array.isArray(job.baseExtraItems)
+        const hasRealItemizedBaseExtras = Array.isArray(job.baseExtraItems)
+            && !isLegacyGuessedBaseExtraItems(job.baseExtraItems)
+            && (job.baseExtraItems.length > 0 || (baseCustomer <= 0 && basePartner <= 0 && !String(baseDetail || '').trim()));
+        jobBaseExtraItems = hasRealItemizedBaseExtras
             ? job.baseExtraItems.map(item => ({
                 ...item,
                 name: String(item.name || '').trim(),
@@ -4746,7 +4730,33 @@ ${message}`);
     function renderHandoverExtraOptions() {        const container = document.getElementById('ho-extra-quick-list');        if(!container) return;        container.innerHTML = '';        if(extras.length === 0) {            container.innerHTML = '<div class="ho-extra-empty-config">ยังไม่มีรายการสำเร็จรูปที่แอดมินตั้งไว้</div>';            return;        }        extras.forEach(item => {            const button = document.createElement('button');            button.type = 'button';            button.className = 'ho-extra-quick-btn';            const name = document.createElement('span');            name.textContent = `＋ ${item.name}`;            const price = document.createElement('strong');            price.textContent = formatMoneyPlain(item.custPrice);            button.append(name, price);            button.addEventListener('click', () => addHandoverConfiguredExtra(item.id));            container.appendChild(button);        });    }
     function toggleHandoverExtraEditor(forceOpen = null) {        handoverExtraEditorOpen = forceOpen === null ? !handoverExtraEditorOpen : Boolean(forceOpen);        const editor = document.getElementById('ho-extra-editor');        const button = document.getElementById('ho-extra-toggle');        if(editor) editor.classList.toggle('open', handoverExtraEditorOpen);        if(button) {            button.textContent = handoverExtraEditorOpen                ? '− พับเมนูเพิ่มรายการ'                : (handoverSiteExtras.length > 0 ? '＋ เพิ่มหรือแก้ไขรายการ' : '＋ เพิ่มสายไฟเกิน / เพิ่มรายการ');        }        if(handoverExtraEditorOpen) updateHandoverFiberPreview();    }
     function splitHandoverBaseExtraNames() {        return String(handoverBaseExtraDetail || '')            .split(/\s*\+\s*|\n+/)            .map(name => name.trim())            .filter(Boolean);    }
-    function estimateBaseExtraRows() {        const job = getHandoverJob();        const itemized = Array.isArray(job?.baseExtraItems)            ? job.baseExtraItems.map(item => ({                name:String(item.name || '').trim(),                customerPrice:numberValue(item.customerPrice),                note:'รายการที่แอดมินกำหนด'            })).filter(item => item.name)            : [];        if(itemized.length) return itemized;        const names = splitHandoverBaseExtraNames();        if(names.length === 0 || handoverBaseExtraCustomerPrice <= 0) return [];        if(names.length === 1) return [{ name:names[0], customerPrice:handoverBaseExtraCustomerPrice, note:'รายการที่แอดมินกำหนด' }];        const share = handoverBaseExtraCustomerPrice / names.length;        let allocated = 0;        return names.map((name, index) => {            const customerPrice = index === names.length - 1 ? handoverBaseExtraCustomerPrice - allocated : share;            allocated += customerPrice;            return { name, customerPrice, note:'แบ่งจากยอดรวมงานเดิม' };        });    }
+    function estimateBaseExtraRows() {
+        const job = getHandoverJob();
+        if(isLegacyGuessedBaseExtraItems(job?.baseExtraItems)) {
+            const legacyName = String(job?.handoverBaseExtraDetail || job.baseExtraItems.map(item => item?.name || '').filter(Boolean).join(' + ') || 'รายการเพิ่มเติมเดิม').trim();
+            const legacyTotal = numberValue(job?.handoverBaseExtraCustomerPrice) || job.baseExtraItems.reduce((sum, item) => sum + numberValue(item?.customerPrice), 0);
+            return legacyTotal > 0 ? [{ name:legacyName, customerPrice:legacyTotal, note:'ยอดรวมตามแอดมิน • แก้การแบ่งราคาเดิมแล้ว' }] : [];
+        }
+        const itemized = Array.isArray(job?.baseExtraItems)
+            ? job.baseExtraItems.map(item => ({
+                name:String(item.name || '').trim(),
+                customerPrice:numberValue(item.customerPrice),
+                note:item.legacyTotalOnly ? 'ยอดรวมตามข้อมูลแอดมินเดิม' : 'รายการที่แอดมินกำหนด'
+            })).filter(item => item.name)
+            : [];
+        if(itemized.length) return itemized;
+
+        const names = splitHandoverBaseExtraNames();
+        if(names.length === 0 || handoverBaseExtraCustomerPrice <= 0) return [];
+
+        // สำคัญ: ถ้างานเก่ามีหลายชื่อแต่มีเพียงยอดรวม ห้ามหารยอดเฉลี่ยเป็นราคาต่อรายการ
+        // เพราะตัวเลขนั้นไม่ใช่ราคาที่แอดมินกำหนด ให้แสดงข้อความรวมหนึ่งบรรทัดพร้อมยอดจริงแทน
+        return [{
+            name:names.join(' + '),
+            customerPrice:handoverBaseExtraCustomerPrice,
+            note:names.length > 1 ? 'ยอดรวมตามข้อมูลแอดมิน • ไม่แบ่งราคาเอง' : 'รายการที่แอดมินกำหนด'
+        }];
+    }
     function getHandoverCustomerChargeRows() {        const job = getHandoverJob();        const rows = [];        rows.push({            type: 'package',            name: job?.packageName || 'แพ็กเกจติดตั้ง',            customerPrice: handoverCurrentPackageCustomerPrice,            note: 'แพ็กเกจหลัก'        });        estimateBaseExtraRows().forEach(item => rows.push({            type: 'agreed',            name: item.name,            customerPrice: item.customerPrice,            note: item.note || 'รายการที่ตกลงไว้'        }));        handoverSiteExtras.forEach((item, index) => rows.push({            type: 'onsite',            name: item.name,            customerPrice: item.customerPrice,            note: 'เพิ่มระหว่างติดตั้ง',            siteIndex: index        }));        return rows;    }
     function renderHandoverSiteExtras() {        const section = document.getElementById('ho-onsite-extra-section');        const list = document.getElementById('ho-site-extra-list');        const fiberRate = document.getElementById('ho-fiber-rate');        if(!list) return;
         if(fiberRate) fiberRate.textContent = `ระบบคิด ${formatMoneyPlain(fiberSettings.custPrice)} ต่อเมตร และรวมยอดให้อัตโนมัติ`;
