@@ -1910,10 +1910,17 @@
         if(normalizedName) keys.push(`name:${normalizedName}`);
         return [...new Set(keys)];
     }
-    function isLegacyGuessedBaseExtraItems(items) {
-        return Array.isArray(items) && items.length > 0 && items.every(item =>
-            /^legacy-(?:catalog|fiber|custom)-/i.test(String(item?.id || ''))
+    function isLegacyTotalOnlyBaseExtraItems(items) {
+        return Array.isArray(items) && items.length === 1 && items.every(item =>
+            item?.legacyTotalOnly === true
+            || String(item?.type || '').toLowerCase() === 'legacy-total'
+            || /^legacy-total(?:-|$)/i.test(String(item?.id || ''))
         );
+    }
+    function isLegacyGuessedBaseExtraItems(items) {
+        // legacy-catalog / legacy-fiber / legacy-custom อาจมีราคาต่อรายการจริงอยู่แล้ว
+        // ห้ามเหมารวมรายการเหล่านี้เป็นยอดเดียวอีกต่อไป
+        return isLegacyTotalOnlyBaseExtraItems(items);
     }
     function getJobBaseExtraItemsForSync(job) {
         if(Array.isArray(job?.baseExtraItems) && job.baseExtraItems.length) {
@@ -2169,30 +2176,29 @@
         publicData.isCompleted = Boolean(job.isCompleted);
         publicData.statusUpdatedAt = job.statusUpdatedAt || '';
 
-        // ส่งรายการย่อยไปฝั่งช่างเฉพาะเมื่อแอดมินมีรายการย่อยจริง ๆ เท่านั้น
-        // งานเก่าบางรายการมีเพียงชื่อรวม + ยอดรวม หากบังคับส่ง [] จะทำให้ rebuild ฝั่งช่างตีความว่า
-        // "แอดมินตั้งใจไม่มีรายการเพิ่ม" และรีเซ็ตยอดรวมเป็น 0 ได้
+        // หลักสำคัญ: ถ้าแอดมินมีรายการย่อย ให้ส่งชื่อและราคาเก็บลูกค้าของแต่ละรายการตรง ๆ 100%
+        // ห้ามยุบหลายรายการเป็นยอดเดียว ห้ามหารเฉลี่ย และห้ามคำนวณราคาใหม่จากชื่อรายการ
         if (Object.prototype.hasOwnProperty.call(job || {}, 'baseExtraItems') && Array.isArray(job.baseExtraItems)) {
-            if (isLegacyGuessedBaseExtraItems(job.baseExtraItems)) {
-                const legacyName = String(job.handoverBaseExtraDetail || job.baseExtraItems.map(item => item?.name || '').filter(Boolean).join(' + ') || 'รายการเพิ่มเติมเดิม').trim();
-                const legacyCustomerTotal = Number(job.handoverBaseExtraCustomerPrice) || job.baseExtraItems.reduce((sum, item) => sum + (Number(item?.customerPrice) || 0), 0);
-                publicData.baseExtraItems = legacyCustomerTotal > 0 || legacyName ? [{
-                    id:'legacy-total-sync', type:'legacy-total', name:legacyName,
-                    customerPrice:legacyCustomerTotal, partnerPrice:0, legacyTotalOnly:true
-                }] : [];
-            } else {
-                publicData.baseExtraItems = job.baseExtraItems.map(item => ({
-                    id:item.id ?? '',
-                    type:item.type || 'custom',
-                    name:String(item.name || '').trim(),
-                    extraId:item.extraId ?? null,
-                    meters:Number(item.meters) || 0,
-                    customerPrice:Number(item.customerPrice) || 0,
-                    // ฝั่งช่างไม่จำเป็นต้องเห็นทุน/ค่าคอม แต่ราคาที่เก็บลูกค้าต้องตรงแอดมิน 100%
-                    partnerPrice:0,
-                    legacyTotalOnly:Boolean(item.legacyTotalOnly)
-                })).filter(item => item.name);
-            }
+            const sourceItems = isLegacyTotalOnlyBaseExtraItems(job.baseExtraItems)
+                ? buildLegacyBaseExtraItems(
+                    job.handoverBaseExtraDetail || job.baseExtraItems.map(item => item?.name || '').filter(Boolean).join(' + '),
+                    Number(job.handoverBaseExtraPartnerPrice) || 0,
+                    Number(job.handoverBaseExtraCustomerPrice) || 0,
+                    resolveTeam(job)
+                )
+                : job.baseExtraItems;
+            publicData.baseExtraItems = sourceItems.map(item => ({
+                id:item.id ?? '',
+                type:item.type || 'custom',
+                name:String(item.name || '').trim(),
+                extraId:item.extraId ?? null,
+                meters:Number(item.meters) || 0,
+                customerPrice:Number(item.customerPrice) || 0,
+                // ฝั่งช่างไม่เห็นทุน แต่ราคาเก็บลูกค้าต้องเท่ากับแอดมินรายบรรทัด
+                partnerPrice:0,
+                priceSource:item.priceSource || 'admin-item',
+                unresolvedLegacy:Boolean(item.unresolvedLegacy)
+            })).filter(item => item.name);
         } else {
             delete publicData.baseExtraItems;
         }
@@ -3450,21 +3456,62 @@
     }
 
     function buildLegacyBaseExtraItems(detail, totalPartner, totalCustomer, team) {
-        // งานเก่าไม่มีราคาต่อรายการที่เชื่อถือได้ มีเพียงข้อความรวมและยอดรวมจากแอดมิน
-        // ห้ามเดาราคาจาก catalog / สายไฟ / หารเฉลี่ย เพราะจะทำให้ฝั่งช่างเห็น 1,900 / 900 ฯลฯ
-        // ทั้งที่แอดมินไม่เคยกำหนดราคานั้น ให้เก็บเป็น "ก้อนเดียว" ด้วยยอดจริงของแอดมินแทน
-        const cleanDetail = String(detail || '').split(/\s*\+\s*|\n+/).map(name => name.trim()).filter(Boolean).join(' + ');
-        const partnerTotal = Math.max(0, Number(totalPartner) || 0);
-        const customerTotal = Math.max(0, Number(totalCustomer) || 0);
-        if(!cleanDetail && !partnerTotal && !customerTotal) return [];
-        return [{
-            id:`legacy-total-${Date.now()}`,
-            type:'legacy-total',
-            name:cleanDetail || 'รายการเพิ่มเติมเดิม',
-            partnerPrice:partnerTotal,
-            customerPrice:customerTotal,
-            legacyTotalOnly:true
-        }];
+        // ใช้เฉพาะงานเก่าที่ไม่มี baseExtraItems รายบรรทัดจริง ๆ
+        // พยายามกู้ราคาจากรายการสำเร็จรูปของแอดมินแบบชื่อเดียวกันเท่านั้น
+        // ถ้าไม่พบราคา จะไม่เดา/เฉลี่ย แต่ปล่อย 0 เพื่อให้แอดมินเห็นและกำหนดเอง
+        const names = String(detail || '')
+            .split(/\s*\+\s*|\n+/)
+            .map(name => name.trim())
+            .filter(Boolean);
+        if(names.length === 0) return [];
+
+        const resolved = names.map((name, index) => {
+            const normalized = normalizeExtraMatchText(name);
+            const ext = extras.find(extra => normalizeExtraMatchText(extra?.name) === normalized) || null;
+            if(ext) {
+                return {
+                    id:`legacy-catalog-${Date.now()}-${index}`,
+                    type:'catalog',
+                    name,
+                    extraId:ext.id ?? null,
+                    customerPrice:Number(ext.custPrice) || 0,
+                    partnerPrice:getExtraPartnerPriceForTeam(ext, team),
+                    priceSource:'admin-catalog'
+                };
+            }
+
+            const meters = parseFiberMetersFromExtraName(name);
+            if(meters > 0) {
+                return {
+                    id:`legacy-fiber-${Date.now()}-${index}`,
+                    type:'fiber',
+                    name,
+                    meters,
+                    customerPrice:meters * (Number(fiberSettings.custPrice) || 0),
+                    partnerPrice:meters * getFiberPartnerUnitForTeam(team),
+                    priceSource:'admin-fiber-setting'
+                };
+            }
+
+            return {
+                id:`legacy-custom-${Date.now()}-${index}`,
+                type:'custom',
+                name,
+                customerPrice:0,
+                partnerPrice:0,
+                unresolvedLegacy:true,
+                priceSource:'needs-admin-price'
+            };
+        });
+
+        // ถ้ามีเพียงรายการเดียวและหา catalog ไม่เจอ ยอดรวมเดิมกำหนดราคาของรายการนั้นได้แน่นอน
+        if(resolved.length === 1 && resolved[0].unresolvedLegacy) {
+            resolved[0].customerPrice = Math.max(0, Number(totalCustomer) || 0);
+            resolved[0].partnerPrice = Math.max(0, Number(totalPartner) || 0);
+            resolved[0].unresolvedLegacy = false;
+            resolved[0].priceSource = 'admin-legacy-single-total';
+        }
+        return resolved;
     }
 
     function appendExtraJob() {
@@ -3678,10 +3725,10 @@
             ? Number(job.handoverBaseExtraCustomerPrice) || 0
             : Math.max(0, (Number(job.extraCustomerPrice) || 0) - siteSums.customer);
 
-        const hasRealItemizedBaseExtras = Array.isArray(job.baseExtraItems)
-            && !isLegacyGuessedBaseExtraItems(job.baseExtraItems)
-            && (job.baseExtraItems.length > 0 || (baseCustomer <= 0 && basePartner <= 0 && !String(baseDetail || '').trim()));
-        jobBaseExtraItems = hasRealItemizedBaseExtras
+        const hasItemizedBaseExtras = Array.isArray(job.baseExtraItems)
+            && job.baseExtraItems.length > 0
+            && !isLegacyTotalOnlyBaseExtraItems(job.baseExtraItems);
+        jobBaseExtraItems = hasItemizedBaseExtras
             ? job.baseExtraItems.map(item => ({
                 ...item,
                 name: String(item.name || '').trim(),
@@ -4732,31 +4779,31 @@ ${message}`);
     function splitHandoverBaseExtraNames() {        return String(handoverBaseExtraDetail || '')            .split(/\s*\+\s*|\n+/)            .map(name => name.trim())            .filter(Boolean);    }
     function estimateBaseExtraRows() {
         const job = getHandoverJob();
-        if(isLegacyGuessedBaseExtraItems(job?.baseExtraItems)) {
-            const legacyName = String(job?.handoverBaseExtraDetail || job.baseExtraItems.map(item => item?.name || '').filter(Boolean).join(' + ') || 'รายการเพิ่มเติมเดิม').trim();
-            const legacyTotal = numberValue(job?.handoverBaseExtraCustomerPrice) || job.baseExtraItems.reduce((sum, item) => sum + numberValue(item?.customerPrice), 0);
-            return legacyTotal > 0 ? [{ name:legacyName, customerPrice:legacyTotal, note:'ยอดรวมตามแอดมิน • แก้การแบ่งราคาเดิมแล้ว' }] : [];
+        if(!job) return [];
+
+        // ใช้ราคาต่อรายการที่แอดมินบันทึกไว้เป็นแหล่งจริงเสมอ
+        // legacy-catalog / legacy-fiber / legacy-custom ที่มีราคาอยู่แล้วก็ต้องแสดงแยกรายการ ไม่ยุบ
+        let sourceItems = Array.isArray(job.baseExtraItems) ? job.baseExtraItems : [];
+        if(isLegacyTotalOnlyBaseExtraItems(sourceItems) || sourceItems.length === 0) {
+            sourceItems = buildLegacyBaseExtraItems(
+                handoverBaseExtraDetail,
+                handoverBaseExtraPartnerPrice,
+                handoverBaseExtraCustomerPrice,
+                resolveTeam(job)
+            );
         }
-        const itemized = Array.isArray(job?.baseExtraItems)
-            ? job.baseExtraItems.map(item => ({
+
+        return sourceItems
+            .map(item => ({
                 name:String(item.name || '').trim(),
                 customerPrice:numberValue(item.customerPrice),
-                note:item.legacyTotalOnly ? 'ยอดรวมตามข้อมูลแอดมินเดิม' : 'รายการที่แอดมินกำหนด'
-            })).filter(item => item.name)
-            : [];
-        if(itemized.length) return itemized;
-
-        const names = splitHandoverBaseExtraNames();
-        if(names.length === 0 || handoverBaseExtraCustomerPrice <= 0) return [];
-
-        // สำคัญ: ถ้างานเก่ามีหลายชื่อแต่มีเพียงยอดรวม ห้ามหารยอดเฉลี่ยเป็นราคาต่อรายการ
-        // เพราะตัวเลขนั้นไม่ใช่ราคาที่แอดมินกำหนด ให้แสดงข้อความรวมหนึ่งบรรทัดพร้อมยอดจริงแทน
-        return [{
-            name:names.join(' + '),
-            customerPrice:handoverBaseExtraCustomerPrice,
-            note:names.length > 1 ? 'ยอดรวมตามข้อมูลแอดมิน • ไม่แบ่งราคาเอง' : 'รายการที่แอดมินกำหนด'
-        }];
+                note:item.unresolvedLegacy
+                    ? 'ยังไม่มีราคาต่อรายการ • ให้แอดมินกำหนดราคา'
+                    : 'รายการและราคาจากแอดมิน'
+            }))
+            .filter(item => item.name);
     }
+
     function getHandoverCustomerChargeRows() {        const job = getHandoverJob();        const rows = [];        rows.push({            type: 'package',            name: job?.packageName || 'แพ็กเกจติดตั้ง',            customerPrice: handoverCurrentPackageCustomerPrice,            note: 'แพ็กเกจหลัก'        });        estimateBaseExtraRows().forEach(item => rows.push({            type: 'agreed',            name: item.name,            customerPrice: item.customerPrice,            note: item.note || 'รายการที่ตกลงไว้'        }));        handoverSiteExtras.forEach((item, index) => rows.push({            type: 'onsite',            name: item.name,            customerPrice: item.customerPrice,            note: 'เพิ่มระหว่างติดตั้ง',            siteIndex: index        }));        return rows;    }
     function renderHandoverSiteExtras() {        const section = document.getElementById('ho-onsite-extra-section');        const list = document.getElementById('ho-site-extra-list');        const fiberRate = document.getElementById('ho-fiber-rate');        if(!list) return;
         if(fiberRate) fiberRate.textContent = `ระบบคิด ${formatMoneyPlain(fiberSettings.custPrice)} ต่อเมตร และรวมยอดให้อัตโนมัติ`;
