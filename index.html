@@ -1857,7 +1857,7 @@
         'commissionSlipRef', 'commissionSlipFileName', 'commissionSlipUploadedAt'
     ];
     const HANDOVER_JOB_FIELDS = [
-        'handoverDate', 'handoverCustomer', 'handoverPhone', 'handoverAddress',
+        'handoverDate', 'handoverCustomer', 'handoverPhone', 'handoverAddress', 'handoverContactOverride',
         'handoverDetails', 'handoverTechName', 'handoverTechPhone', 'signature', 'siteExtras'
     ];
 
@@ -1982,9 +1982,16 @@
     function syncDerivedHandoverFields(job) {
         const synced = { ...job };
         synced.handoverDate = synced.installDate || synced.handoverDate || '';
-        synced.handoverCustomer = synced.customerName || synced.handoverCustomer || '';
-        synced.handoverPhone = synced.phone || synced.handoverPhone || '';
-        synced.handoverAddress = synced.installAddress || synced.handoverAddress || '';
+        const preserveOnsiteContact = Boolean(synced.handoverContactOverride);
+        if(!preserveOnsiteContact) {
+            synced.handoverCustomer = synced.customerName || synced.handoverCustomer || '';
+            synced.handoverPhone = synced.phone || synced.handoverPhone || '';
+            synced.handoverAddress = synced.installAddress || synced.handoverAddress || '';
+        } else {
+            synced.handoverCustomer = synced.handoverCustomer ?? synced.customerName ?? '';
+            synced.handoverPhone = synced.handoverPhone ?? synced.phone ?? '';
+            synced.handoverAddress = synced.handoverAddress ?? synced.installAddress ?? '';
+        }
         synced.handoverDetails = composeHandoverDetailsForJob(synced);
         return synced;
     }
@@ -2371,7 +2378,7 @@
         if(handoverOpen) {
             const activeId = Number(document.getElementById('ho-job-id')?.value);
             const activeJob = jobs.find(item => Number(item.id) === activeId);
-            if(activeJob) refreshOpenHandoverFromJob(activeJob, true);
+            if(activeJob) refreshOpenHandoverFromJob(activeJob, true, { preserveUnsavedContact: handoverDirty });
         }
         if (refreshViews) updateAllViews();
         return before !== getRoleJobsFingerprint(jobs);
@@ -2447,7 +2454,7 @@
             if(handoverOpen) {
                 const activeId = Number(document.getElementById('ho-job-id')?.value);
                 const activeJob = jobs.find(item => Number(item.id) === activeId);
-                if(activeJob) refreshOpenHandoverFromJob(activeJob, true);
+                if(activeJob) refreshOpenHandoverFromJob(activeJob, true, { preserveUnsavedContact: handoverDirty });
             }
         }
     }
@@ -2582,8 +2589,12 @@
         clearFirebaseListeners();
         const connectedRef = firebaseDb.ref('.info/connected');
         addFirebaseListener(connectedRef, 'value', (snap) => {
+            const wasConnected = firebaseIsConnected;
             firebaseIsConnected = snap.val() === true;
-            setFirebaseStatus(firebaseIsConnected ? '● เรียลไทม์' : '● ออฟไลน์', firebaseIsConnected ? 'success' : 'warning');
+            setFirebaseStatus(firebaseIsConnected ? '● เรียลไทม์' : '● รอเชื่อมต่อ', firebaseIsConnected ? 'success' : 'warning');
+            if(firebaseIsConnected && !wasConnected) {
+                markFirebaseUpdated();
+            }
         });
 
         const settingsPath = currentUserRole === 'admin'
@@ -2786,7 +2797,7 @@
                     }
                     firebaseBaselineJobs = new Map(localJobs.map(job => [String(job.id), serializeAdminJob(job)]));
                     firebaseSettingsBaseline = JSON.stringify({ packages: localPackages, extras: localExtras, fiberSettings: localFiber });
-                    setFirebaseStatus(firebaseIsConnected ? '● เรียลไทม์' : '● ออฟไลน์', firebaseIsConnected ? 'success' : 'warning');
+                    setFirebaseStatus(firebaseIsConnected ? '● เรียลไทม์' : '● รอเชื่อมต่อ', firebaseIsConnected ? 'success' : 'warning');
                     markFirebaseUpdated();
                     return true;
                 } catch (error) {
@@ -3054,6 +3065,25 @@
     function resolveTeam(job) { if (job.team) return job.team; if (job.installDate && job.installDate.substring(0, 10) < '2026-06-18') return 'team_old'; return 'team1'; }
     function updateAllViews() { renderCalendar(); renderJobs(); if(currentUserRole === 'admin') { renderDetailData(); renderCommissionHub(); } }
 
+    async function loadInitialFirebaseDataWithRetry() {
+        const delays = [0, 900, 2200];
+        let lastError = null;
+        for(let attempt = 0; attempt < delays.length; attempt++) {
+            if(delays[attempt] > 0) {
+                setFirebaseStatus(`● ลองเชื่อมใหม่ ${attempt + 1}/${delays.length}`, 'warning');
+                await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+            }
+            try {
+                await loadInitialFirebaseData(attempt === 0);
+                return true;
+            } catch(error) {
+                lastError = error;
+                console.warn(`Firebase initial load attempt ${attempt + 1} failed`, error);
+            }
+        }
+        throw lastError || new Error('Firebase initial load failed');
+    }
+
     async function initApp() {
         const user = firebaseAuth.currentUser;
         const role = roleFromFirebaseUser(user);
@@ -3099,7 +3129,7 @@
         initSignaturePad();
 
         try {
-            await loadInitialFirebaseData(true);
+            await loadInitialFirebaseDataWithRetry();
             renderPackages();
             renderExtras();
             renderFiberSettings();
@@ -3107,9 +3137,9 @@
             updateExtraDropdown();
             updateAllViews();
         } catch (error) {
-            console.error('Firebase initial load failed', error);
-            setFirebaseStatus('● ออฟไลน์', 'warning');
-            showSaveNotice('⚠️ เปิดระบบแล้ว แต่ยังโหลดข้อมูลล่าสุดไม่ได้ ระบบจะลองเชื่อมใหม่อัตโนมัติ', false);
+            console.error('Firebase initial load failed after retry', error);
+            setFirebaseStatus('● รอเชื่อมต่อ', 'warning');
+            showSaveNotice('⚠️ ตอนนี้ยังอ่านข้อมูลล่าสุดจาก Firebase ไม่สำเร็จ • ระบบกำลังใช้ข้อมูลที่มีในเครื่องชั่วคราว และจะซิงก์อัตโนมัติเมื่อการเชื่อมต่อกลับมา', false);
         }
 
         startCloudAutoRefresh();
@@ -4958,14 +4988,16 @@ ${message}`);
     function setHandoverStatus(message, isError = false) {        const el = document.getElementById('ho-save-status');        if(!el) return;        el.textContent = message;        el.style.color = isError ? '#dc3545' : '#198754';    }
     function applyHandoverRoleLocks() {
         const technicianMode = currentUserRole !== 'admin';
-        const adminOwnedFields = ['ho-date','ho-customer','ho-phone','ho-address','ho-details','ho-tech-name','ho-tech-phone'];
-        adminOwnedFields.forEach(id => {
+        const technicianEditable = new Set(['ho-customer','ho-phone','ho-address']);
+        const controlledFields = ['ho-date','ho-customer','ho-phone','ho-address','ho-details','ho-tech-name','ho-tech-phone'];
+        controlledFields.forEach(id => {
             const field = document.getElementById(id);
             if(!field) return;
-            field.readOnly = technicianMode;
-            field.setAttribute('aria-readonly', technicianMode ? 'true' : 'false');
-            field.classList.toggle('ho-admin-source-locked', technicianMode);
-            if(id === 'ho-date') field.style.pointerEvents = technicianMode ? 'none' : '';
+            const locked = technicianMode && !technicianEditable.has(id);
+            field.readOnly = locked;
+            field.setAttribute('aria-readonly', locked ? 'true' : 'false');
+            field.classList.toggle('ho-admin-source-locked', locked);
+            if(id === 'ho-date') field.style.pointerEvents = locked ? 'none' : '';
         });
     }
     function setSignatureLocked(locked) {        signatureLocked = Boolean(locked);        const box = document.getElementById('hoSignatureBox');        if(box) box.classList.toggle('is-locked', signatureLocked);        if(sigCanvas) {            sigCanvas.setAttribute('aria-disabled', signatureLocked ? 'true' : 'false');            sigCanvas.style.touchAction = signatureLocked ? 'pan-y' : 'none';        }        if(signatureLocked) isDrawing = false;    }
@@ -4990,7 +5022,7 @@ ${message}`);
     function escapeHandoverText(value) {        return String(value ?? '')            .replace(/&/g, '&amp;')            .replace(/</g, '&lt;')            .replace(/>/g, '&gt;')            .replace(/"/g, '&quot;')            .replace(/'/g, '&#039;');    }
     function getPartnerPriceForTeam(item, teamKey) {        if(teamKey === 'team3') return numberValue(item.partPrice3);        if(teamKey === 'team2') return numberValue(item.partPrice2);        return numberValue(item.partPrice1);    }
     function getHandoverJob() {        const jobId = Number(document.getElementById('ho-job-id')?.value);        return jobs.find(j => Number(j.id) === jobId) || null;    }
-    async function syncHandoverFromMainJob() {        const jobId = Number(document.getElementById('ho-job-id')?.value);        setHandoverStatus('⏳ กำลังดึงข้อมูลล่าสุดจากแอดมิน...');        await refreshFromCloud({ silent:true });        const job = jobs.find(item => Number(item.id) === jobId) || getHandoverJob();        if(!job) return;        refreshOpenHandoverFromJob(job, true);        handoverDirty = true;        setHandoverStatus('✅ ซิงก์ชื่อ เบอร์ ที่อยู่ แพ็กเกจ รายการ ราคา และส่วนลดล่าสุดจากแอดมินแล้ว');    }
+    async function syncHandoverFromMainJob() {        const jobId = Number(document.getElementById('ho-job-id')?.value);        setHandoverStatus('⏳ กำลังดึงข้อมูลล่าสุดจากแอดมิน...');        await refreshFromCloud({ silent:true });        const job = jobs.find(item => Number(item.id) === jobId) || getHandoverJob();        if(!job) return;        job.handoverContactOverride = false;        refreshOpenHandoverFromJob(job, true, { forceAdminContact:true });        handoverDirty = true;        setHandoverStatus('✅ ซิงก์ชื่อ เบอร์ ที่อยู่ แพ็กเกจ รายการ ราคา และส่วนลดล่าสุดจากแอดมินแล้ว');    }
     function getSiteExtraSums() {        return handoverSiteExtras.reduce((sum, item) => {            sum.customer += numberValue(item.customerPrice);            sum.partner += numberValue(item.partnerPrice);            return sum;        }, { customer: 0, partner: 0 });    }
     function getCombinedExtraDetail() {        const parts = [];        if(handoverBaseExtraDetail.trim()) parts.push(handoverBaseExtraDetail.trim());        handoverSiteExtras.forEach(item => {            const name = String(item.name || '').trim();            if(name) parts.push(name);        });        return parts.join(' + ');    }
     function composeHandoverDetails() {        const job = getHandoverJob();        if(!job) return '';        return composeHandoverDetailsForJob({ ...job, handoverBaseExtraDetail, siteExtras:handoverSiteExtras });    }
@@ -5062,9 +5094,14 @@ ${message}`);
         if (equipmentEl) equipmentEl.textContent = equipmentEnd ? formatDateForExport(equipmentEnd) : '-';
         if (installationEl) installationEl.textContent = installationEnd ? formatDateForExport(installationEnd) : '-';
     }
-    function refreshOpenHandoverFromJob(job, preserveUnsavedSiteExtras = false) {        if(!job) return;        const fresh = rebuildJobExtraTotals(job);        handoverBaseExtraDetail = String(fresh.handoverBaseExtraDetail || '');        handoverBaseExtraCustomerPrice = numberValue(fresh.handoverBaseExtraCustomerPrice);        handoverBaseExtraPartnerPrice = numberValue(fresh.handoverBaseExtraPartnerPrice);        handoverCurrentPackageCustomerPrice = numberValue(fresh.pkgCustomerPrice);        handoverCurrentDiscount = Math.max(0, numberValue(fresh.discount));        const sourceSite = preserveUnsavedSiteExtras ? handoverSiteExtras : (Array.isArray(fresh.siteExtras) ? fresh.siteExtras : []);        handoverSiteExtras = reconcileJobSiteExtras(fresh, sourceSite).map(item => ({ ...item }));        const dateEl = document.getElementById('ho-date');        const customerEl = document.getElementById('ho-customer');        const phoneEl = document.getElementById('ho-phone');        const addressEl = document.getElementById('ho-address');        const detailEl = document.getElementById('ho-details');        if(dateEl) dateEl.value = fresh.installDate || '';        if(customerEl) customerEl.value = fresh.customerName || '';        if(phoneEl) phoneEl.value = fresh.phone || '';        if(addressEl) addressEl.value = fresh.installAddress || '';        if(detailEl) detailEl.value = composeHandoverDetailsForJob({ ...fresh, siteExtras:handoverSiteExtras });        ['ho-address','ho-details'].forEach(id => autoResizeTextarea(document.getElementById(id)));        applyHandoverRoleLocks();        renderHandoverExtraOptions();        renderHandoverSiteExtras();        updateHandoverWarrantyDates();    }
+    function refreshOpenHandoverFromJob(job, preserveUnsavedSiteExtras = false, options = {}) {        if(!job) return;        const forceAdminContact = Boolean(options.forceAdminContact);        const preserveUnsavedContact = Boolean(options.preserveUnsavedContact);        const currentCustomer = document.getElementById('ho-customer')?.value ?? '';        const currentPhone = document.getElementById('ho-phone')?.value ?? '';        const currentAddress = document.getElementById('ho-address')?.value ?? '';        const fresh = rebuildJobExtraTotals(job);        handoverBaseExtraDetail = String(fresh.handoverBaseExtraDetail || '');        handoverBaseExtraCustomerPrice = numberValue(fresh.handoverBaseExtraCustomerPrice);        handoverBaseExtraPartnerPrice = numberValue(fresh.handoverBaseExtraPartnerPrice);        handoverCurrentPackageCustomerPrice = numberValue(fresh.pkgCustomerPrice);        handoverCurrentDiscount = Math.max(0, numberValue(fresh.discount));        const sourceSite = preserveUnsavedSiteExtras ? handoverSiteExtras : (Array.isArray(fresh.siteExtras) ? fresh.siteExtras : []);        handoverSiteExtras = reconcileJobSiteExtras(fresh, sourceSite).map(item => ({ ...item }));        const dateEl = document.getElementById('ho-date');        const customerEl = document.getElementById('ho-customer');        const phoneEl = document.getElementById('ho-phone');        const addressEl = document.getElementById('ho-address');        const detailEl = document.getElementById('ho-details');        const useOnsiteContact = currentUserRole !== 'admin' && Boolean(fresh.handoverContactOverride) && !forceAdminContact;
+        if(dateEl) dateEl.value = fresh.installDate || '';
+        if(customerEl) customerEl.value = preserveUnsavedContact ? currentCustomer : (forceAdminContact ? (fresh.customerName || '') : (useOnsiteContact ? (fresh.handoverCustomer ?? fresh.customerName ?? '') : (fresh.customerName || '')));
+        if(phoneEl) phoneEl.value = preserveUnsavedContact ? currentPhone : (forceAdminContact ? (fresh.phone || '') : (useOnsiteContact ? (fresh.handoverPhone ?? fresh.phone ?? '') : (fresh.phone || '')));
+        if(addressEl) addressEl.value = preserveUnsavedContact ? currentAddress : (forceAdminContact ? (fresh.installAddress || '') : (useOnsiteContact ? (fresh.handoverAddress ?? fresh.installAddress ?? '') : (fresh.installAddress || '')));
+        if(detailEl) detailEl.value = composeHandoverDetailsForJob({ ...fresh, siteExtras:handoverSiteExtras });        ['ho-address','ho-details'].forEach(id => autoResizeTextarea(document.getElementById(id)));        applyHandoverRoleLocks();        renderHandoverExtraOptions();        renderHandoverSiteExtras();        updateHandoverWarrantyDates();    }
     async function openHandover(jobId) {        await refreshFromCloud({ silent:true });        const job = jobs.find(j => Number(j.id) === Number(jobId));        if(!job) return;        initSignaturePad();        document.getElementById('ho-job-id').value = jobId;        handoverExtraEditorOpen = false;        ['ho-custom-extra-name', 'ho-custom-extra-price'].forEach(id => { const field = document.getElementById(id); if(field) field.value = ''; });        setHandoverFiberMeters(0);        refreshOpenHandoverFromJob(job, false);        const teamKey = resolveTeam(job);        const teamInfo = teamContactInfo[teamKey] || { name:'ทีมช่าง', phone:'-' };        document.getElementById('ho-tech-name').value = teamInfo.name;        document.getElementById('ho-tech-phone').value = teamInfo.phone;        const overlay = document.getElementById('handoverOverlay');        overlay.style.display = 'block';        overlay.scrollTop = 0;        overlay.classList.remove('keyboard-open');        overlay.style.setProperty('--ho-keyboard-height', '0px');        document.body.style.overflow = 'hidden';        setTimeout(updateHandoverViewport, 80);        requestAnimationFrame(() => requestAnimationFrame(() => {            handoverFieldIds.forEach((id) => { const field = document.getElementById(id); if(field?.tagName === 'TEXTAREA') autoResizeTextarea(field); });            resizeCanvas(job.signature || '', Boolean(job.signature));            const normalizedSite = reconcileJobSiteExtras(job, job.siteExtras);            const hadCleanup = JSON.stringify(normalizedSite) !== JSON.stringify(Array.isArray(job.siteExtras) ? job.siteExtras : []);            handoverDirty = hadCleanup;            setHandoverStatus(hadCleanup                ? '✅ พบรายการซ้ำเดิมและจัดยอดให้ถูกต้องแล้ว • กรุณากดบันทึก'                : (job.signature ? '🔒 ลายเซ็นบันทึกแล้ว • ข้อมูลใบส่งมอบซิงก์กับแอดมินล่าสุด' : 'พร้อมให้ลูกค้าเซ็น • ข้อมูลซิงก์กับแอดมินล่าสุด'));        }));    }
-    function collectHandoverData() {        return {            handoverDate: document.getElementById('ho-date').value,            handoverCustomer: document.getElementById('ho-customer').value.trim(),            handoverPhone: document.getElementById('ho-phone').value.trim(),            handoverAddress: document.getElementById('ho-address').value.trim(),            handoverDetails: document.getElementById('ho-details').value.trim(),            handoverTechName: document.getElementById('ho-tech-name').value.trim(),            handoverTechPhone: document.getElementById('ho-tech-phone').value.trim(),            signature: signatureHasInk && sigCanvas ? sigCanvas.toDataURL('image/png') : ''        };    }
+    function collectHandoverData() {        const job = getHandoverJob();        const handoverCustomer = document.getElementById('ho-customer').value.trim();        const handoverPhone = document.getElementById('ho-phone').value.trim();        const handoverAddress = document.getElementById('ho-address').value.trim();        const contactChangedFromAdmin = currentUserRole !== 'admin' && Boolean(job) && (handoverCustomer !== String(job.customerName || '').trim() || handoverPhone !== String(job.phone || '').trim() || handoverAddress !== String(job.installAddress || '').trim());        return {            handoverDate: document.getElementById('ho-date').value,            handoverCustomer,            handoverPhone,            handoverAddress,            handoverContactOverride: contactChangedFromAdmin,            handoverDetails: document.getElementById('ho-details').value.trim(),            handoverTechName: document.getElementById('ho-tech-name').value.trim(),            handoverTechPhone: document.getElementById('ho-tech-phone').value.trim(),            signature: signatureHasInk && sigCanvas ? sigCanvas.toDataURL('image/png') : ''        };    }
     function persistHandoverData(silent = false) {        const jobId = Number(document.getElementById('ho-job-id').value);        const jobIndex = jobs.findIndex(j => Number(j.id) === jobId);        if(jobIndex < 0) {            if(!silent) alert('ไม่พบข้อมูลงาน กรุณาปิดแล้วเปิดใบส่งมอบใหม่');            return null;        }        commitHandoverExtrasToJob(jobs[jobIndex]);        const handoverData = collectHandoverData();        Object.assign(jobs[jobIndex], handoverData);        const now = new Date().toISOString();        jobs[jobIndex].handoverUpdatedAt = now;        jobs[jobIndex].updatedAt = now;        Object.assign(jobs[jobIndex], rebuildJobExtraTotals(jobs[jobIndex]));        jobs[jobIndex].handoverUpdatedAt = now;        jobs[jobIndex].updatedAt = now;        saveData();        updateAllViews();        handoverDirty = false;        if(jobs[jobIndex].signature) {            setSignatureLocked(true);            setHandoverStatus('✅ บันทึกและล็อกลายเซ็นแล้ว • ข้อมูลตรงกับแอดมินล่าสุด');        } else {            setSignatureLocked(false);            setHandoverStatus('✅ บันทึกข้อมูลแล้ว แต่ยังไม่มีลายเซ็นลูกค้า', true);        }        return jobs[jobIndex];    }
     function openHandoverSaveConfirm() {        const confirmOverlay = document.getElementById('handoverSaveConfirm');        const warning = document.getElementById('handoverNoSignatureWarning');        if(!confirmOverlay) return;
         if(warning) warning.style.display = signatureHasInk ? 'none' : 'block';        const saveBtn = document.getElementById('handoverConfirmSaveBtn');        if(saveBtn) saveBtn.textContent = signatureHasInk ? 'บันทึกลายเซ็นและออก' : 'บันทึกฉบับร่างและออก';        const totalEl = document.getElementById('handoverConfirmTotal');        if(totalEl) {            const sums = getSiteExtraSums();            const grossTotal = handoverCurrentPackageCustomerPrice + handoverBaseExtraCustomerPrice + sums.customer;            const effectiveDiscount = Math.min(Math.max(0, handoverCurrentDiscount), grossTotal);            const grandTotal = Math.max(0, grossTotal - effectiveDiscount);            totalEl.textContent = `ยอดที่ลูกค้าชำระรวม ${formatMoneyPlain(grandTotal)}${effectiveDiscount > 0 ? ` (ลด ${formatMoneyPlain(effectiveDiscount)})` : ''}`;        }        confirmOverlay.style.display = 'flex';    }
