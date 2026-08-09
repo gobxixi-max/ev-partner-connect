@@ -331,7 +331,7 @@
         .job-money-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin: 2px 0 11px; }        .job-money-box {            min-width: 0;            padding: 8px 5px;            text-align: center;            border-radius: 12px;            border: 1px solid transparent;        }        .job-money-label { color: #64748b; font-size: .65rem; font-weight: 750; line-height: 1.2; }        .job-money-value { margin-top: 3px; font-size: .86rem; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }        .job-money-partner { background: #f8fafc; border-color: #e2e8f0; }        .job-money-partner .job-money-value { color: #475569; }        .job-money-customer { background: #fff1f2; border-color: #fecdd3; }        .job-money-customer .job-money-value { color: #dc2626; }        .job-money-commission { background: #ecfdf5; border-color: #bbf7d0; }        .job-money-commission .job-money-value { color: #15803d; }
         .job-cash-collect {            margin-bottom: 11px;            padding: 12px;            text-align: center;            border-radius: 15px;            background: linear-gradient(135deg, #fff7ed, #fff1f2);            border: 1px solid #fed7aa;            box-shadow: inset 0 1px 0 rgba(255,255,255,.9);        }        .job-cash-collect .job-cash-label { color: #7c2d12; font-size: .84rem; font-weight: 800; }        .job-cash-collect .job-cash-value { margin-top: 2px; color: #dc2626; font-size: 1.72rem; font-weight: 950; line-height: 1.15; }
         .job-handover-btn {            min-height: 44px;            border: none;            border-radius: 13px !important;            color: #fff !important;            background: linear-gradient(135deg, #7c3aed, #a855f7) !important;            box-shadow: 0 7px 16px rgba(124, 58, 237, .22) !important;        }        .job-handover-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }        .job-admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e8edf5; }        .job-admin-actions .btn { min-height: 38px; border-radius: 11px !important; }
-        @media (max-width: 576px) {            .job-card-container { margin-bottom: 4px; }            .job-card { border-radius: 17px; }            .job-card-top { padding: 10px 11px 10px 15px; }            .job-date-line .job-date-text { font-size: .96rem; }            .job-header-badges { gap: 3px; }            .job-status-pill, .job-save-pill { padding: 4px 7px; font-size: .65rem; }            .job-admin-strip { padding: 7px 9px 7px 15px; }            .job-card-body { padding: 12px 11px 12px 15px; }            .job-customer-name { font-size: 1.04rem; }            .job-quick-actions { grid-template-columns: minmax(0, 1fr) 105px; gap: 6px; margin: 9px 0; }            .job-quick-actions .btn { min-height: 39px; padding-left: 7px; padding-right: 7px; font-size: .86rem !important; }            .job-package-panel { padding: 10px 9px 10px 12px; margin-bottom: 9px; }            .job-package-main { font-size: .93rem; }            .job-extra-line { font-size: .86rem; }            .job-money-grid { gap: 5px; margin-bottom: 9px; }            .job-money-box { padding: 7px 3px; border-radius: 10px; }            .job-money-label { font-size: .59rem; }            .job-money-value { font-size: .78rem; }            .job-cash-collect { padding: 10px 8px; margin-bottom: 9px; }            .job-cash-collect .job-cash-value { font-size: 1.55rem; }            .job-admin-actions { gap: 6px; margin-top: 8px; padding-top: 8px; }            .job-admin-actions .btn { padding-left: 5px !important; padding-right: 5px !important; font-size: .78rem; }        }                /* ========================================== */        /* สไตล์สำหรับใบส่งมอบงาน (หน้าจอมือถือ) */        /* ========================================== */        #handoverOverlay {             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;             background: rgba(0,0,0,0.9); z-index: 99999; overflow-y: auto; padding: 20px 10px;         }        .ho-container { background: transparent; max-width: 500px; margin: 0 auto; position: relative; }                .ho-card { background: #ffffff; width: 100%; padding: 20px 15px; border-radius: 12px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; color: #2c3e50; margin-bottom: 15px; }        .ho-header { text-align: center; border-bottom: 2px dashed #bdc3c7; padding-bottom: 10px; margin-bottom: 10px; }        .ho-header h2 { margin: 0; font-size: 1.3rem; font-weight: bold; color: #2c3e50; }        .ho-header p { margin: 2px 0 0 0; color: #7f8c8d; font-size: 0.9rem; }        .ho-content { display: flex; flex-direction: column; gap: 10px; }                .ho-input-group { display: flex; flex-direction: column; border-bottom: 1px solid #ecf0f1; padding-bottom: 4px; }        .ho-input-group label { font-weight: bold; font-size: 0.85rem; color: #34495e; margin-bottom: 2px; }        .ho-input-group input, .ho-input-group textarea { border: none; outline: none; width: 100%; font-size: 1rem; color: #2980b9; background: transparent; font-family: 'Sarabun', sans-serif; resize: none; overflow: hidden; padding: 0; margin: 0; }                .ho-tech-box { background: #fffbea; border-left: 4px solid #f39c12; padding: 10px; border-radius: 6px; margin-top: 5px; }
+        @media (max-width: 576px) {            .job-card-container { margin-bottom: 4px; }            .job-card { border-radius: 17px; }            .job-card-top { padding: 10px 11px 10px 15px; }            .job-date-line .job-date-text { font-size: .96rem; }            .job-header-badges { gap: 3px; }            .job-status-pill, .job-save-pill { padding: 4px 7px; font-size: .65rem; }            .job-admin-strip { padding: 7px 9px 7px 15px; }            .job-card-body { padding: 12px 11px 12px 15px; }            .job-customer-name { font-size: 1.04rem; }            .job-quick-actions { grid-template-columns: minmax(0, 1fr) 105px; gap: 6px; margin: 9px 0; }            .job-quick-actions .btn { min-height: 39px; padding-left: 7px; padding-right: 7px; font-size: .86rem !important; }            .job-package-panel { padding: 10px 9px 10px 12px; margin-bottom: 9px; }            .job-package-main { font-size: .93rem; }            .job-extra-line { font-size: .86rem; }            .job-money-grid { gap: 5px; margin-bottom: 9px; }            .job-money-box { padding: 7px 3px; border-radius: 10px; }            .job-money-label { font-size: .59rem; }            .job-money-value { font-size: .78rem; }            .job-cash-collect { padding: 10px 8px; margin-bottom: 9px; }            .job-cash-collect .job-cash-value { font-size: 1.55rem; }            .job-admin-actions { gap: 6px; margin-top: 8px; padding-top: 8px; }            .job-admin-actions .btn { padding-left: 5px !important; padding-right: 5px !important; font-size: .78rem; }        }                /* ========================================== */        /* สไตล์สำหรับใบส่งมอบงาน (หน้าจอมือถือ) */        /* ========================================== */        #handoverOverlay {             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;             background: rgba(0,0,0,0.9); z-index: 99999; overflow-y: auto; padding: 20px 10px;         }        .ho-container { background: transparent; max-width: 500px; margin: 0 auto; position: relative; }                .ho-card { background: #ffffff; width: 100%; padding: 20px 15px; border-radius: 12px; box-sizing: border-box; font-family: 'Sarabun', sans-serif; color: #2c3e50; margin-bottom: 15px; }        .ho-header { text-align: center; border-bottom: 2px dashed #bdc3c7; padding-bottom: 10px; margin-bottom: 10px; }        .ho-header h2 { margin: 0; font-size: 1.3rem; font-weight: bold; color: #2c3e50; }        .ho-header p { margin: 2px 0 0 0; color: #7f8c8d; font-size: 0.9rem; }        .ho-content { display: flex; flex-direction: column; gap: 10px; }                .ho-input-group { display: flex; flex-direction: column; border-bottom: 1px solid #ecf0f1; padding-bottom: 4px; }        .ho-input-group label { font-weight: bold; font-size: 0.85rem; color: #34495e; margin-bottom: 2px; }        .ho-input-group input, .ho-input-group textarea { border: none; outline: none; width: 100%; font-size: 1rem; color: #2980b9; background: transparent; font-family: 'Sarabun', sans-serif; resize: none; overflow: hidden; padding: 0; margin: 0; }        .ho-admin-source-locked { color:#334155 !important; background:#f8fafc !important; cursor:default !important; }                .ho-tech-box { background: #fffbea; border-left: 4px solid #f39c12; padding: 10px; border-radius: 6px; margin-top: 5px; }
         /* สรุปรายการและยอดชำระ: ช่างเพิ่มงานได้เร็ว โดยให้สายไฟอยู่บนสุด */        .ho-onsite-extra {            padding: 13px;            border: 1px solid #bfdbfe;            border-radius: 14px;            background: linear-gradient(145deg, #eff6ff, #f8fafc 58%, #fff7ed);            box-shadow: inset 0 1px 0 rgba(255,255,255,.95);        }        .ho-extra-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 9px; }        .ho-extra-heading h3 { margin: 0; color: #1d4ed8; font-size: 1rem; font-weight: 900; }        .ho-extra-heading span { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-size: .66rem; font-weight: 900; }        .ho-extra-guide { margin-bottom: 9px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid #dbeafe; color: #475569; font-size: .75rem; line-height: 1.4; }        .ho-extra-toggle { width: 100%; min-height: 48px; margin-bottom: 10px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; font-weight: 950; box-shadow: 0 5px 12px rgba(37,99,235,.2); }        .ho-extra-editor { display: none; gap: 10px; margin-bottom: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.78); border: 1px dashed #93c5fd; }        .ho-extra-editor.open { display: grid; }        .ho-extra-step-title { color: #1e40af; font-size: .78rem; font-weight: 950; }
         .ho-fiber-fast-box { padding: 12px; border-radius: 13px; background: linear-gradient(145deg,#fff7ed,#ffffff); border: 2px solid #fb923c; box-shadow: 0 5px 14px rgba(249,115,22,.12); }        .ho-fiber-fast-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }        .ho-fiber-fast-title { color:#9a3412; font-size:.9rem; font-weight:950; }        .ho-fiber-popular { padding:3px 7px; border-radius:999px; background:#ffedd5; color:#c2410c; font-size:.64rem; font-weight:950; }        .ho-fiber-stepper { display:grid; grid-template-columns:48px minmax(92px,1fr) 48px; gap:7px; align-items:center; }        .ho-fiber-step-btn { height:48px; border:0; border-radius:11px; background:#f97316; color:#fff; font-size:1.35rem; font-weight:950; box-shadow:0 3px 8px rgba(249,115,22,.2); }        .ho-fiber-meter-wrap { position:relative; }        .ho-fiber-meter-wrap input { width:100%; height:48px; border:1px solid #fdba74; border-radius:11px; padding:6px 34px 6px 8px; text-align:center; color:#7c2d12; background:#fff; font-size:1.08rem; font-weight:950; outline:none; }        .ho-fiber-meter-wrap span { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#9a3412; font-size:.75rem; font-weight:900; pointer-events:none; }        .ho-fiber-quick { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:7px; }        .ho-fiber-quick button { min-height:36px; border:1px solid #fed7aa; border-radius:9px; background:#fff; color:#c2410c; font-size:.78rem; font-weight:900; }        .ho-fiber-rate { margin-top:7px; color:#64748b; font-size:.7rem; font-weight:750; text-align:center; }        .ho-fiber-add-btn { width:100%; min-height:45px; margin-top:8px; border:0; border-radius:10px; background:#ea580c; color:#fff; font-weight:950; }
         .ho-extra-fold { overflow:hidden; border:1px solid #dbeafe; border-radius:11px; background:#fff; }        .ho-extra-fold + .ho-extra-fold { margin-top:8px; }        .ho-extra-fold summary { list-style:none; cursor:pointer; padding:11px 12px; color:#334155; font-size:.8rem; font-weight:950; display:flex; justify-content:space-between; align-items:center; gap:8px; }        .ho-extra-fold summary::-webkit-details-marker { display:none; }        .ho-extra-fold summary::after { content:'＋'; color:#2563eb; font-size:1rem; }        .ho-extra-fold[open] summary::after { content:'−'; }        .ho-extra-fold-body { padding:0 10px 10px; border-top:1px solid #eff6ff; }        .ho-extra-quick-list { display:grid; grid-template-columns:1fr; gap:7px; padding-top:9px; }        .ho-extra-quick-btn { width:100%; min-height:44px; border:1px solid #bfdbfe; border-radius:10px; padding:8px 10px; background:#eff6ff; color:#1e3a8a; text-align:left; font-size:.78rem; font-weight:900; display:flex; justify-content:space-between; align-items:center; gap:8px; }        .ho-extra-quick-btn strong { color:#dc2626; white-space:nowrap; }        .ho-extra-empty-config { padding:10px 4px 2px; color:#64748b; font-size:.75rem; text-align:center; }        .ho-extra-custom-row { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(100px,.65fr); gap:7px; padding-top:9px; }        .ho-extra-custom-row input { min-width:0; min-height:42px; border:1px solid #cbd5e1; border-radius:9px; padding:8px 9px; background:#fff; color:#172033; font-size:.86rem; outline:none; }        .ho-extra-custom-row input:focus { border-color:#60a5fa; box-shadow:0 0 0 3px rgba(96,165,250,.18); }        .ho-extra-add-btn { grid-column:1 / -1; min-height:42px; border:0; border-radius:9px; padding:7px 12px; background:#2563eb; color:#fff; font-weight:950; }        .ho-custom-note { margin-top:6px; color:#64748b; font-size:.68rem; line-height:1.35; }
@@ -1702,7 +1702,7 @@
                 <div class="ho-input-group" style="margin-top: 5px;">                    <label>รายละเอียดงานติดตั้ง <span style="font-size:0.75rem; color:#e74c3c; font-weight:normal;">*เฉพาะรายการที่ระบุ*</span></label>                    <textarea id="ho-details" rows="2" placeholder="รายการแพ็กเกจ..."></textarea>                </div>
                 <div class="ho-onsite-extra" id="ho-onsite-extra-section">                    <div class="ho-extra-heading">                        <h3>🧾 สรุปยอดชำระ</h3>                        <span>ให้ลูกค้าตรวจก่อนเซ็น</span>                    </div>
                     <div class="ho-extra-guide hide-on-capture">                        ระบบแสดงราคาแพ็กเกจและทุกรายการที่คิดเงินลูกค้า หากมีสายไฟเกินหรืองานเพิ่ม ค่อยกดปุ่มด้านล่าง                    </div>
-                    <button type="button" id="ho-extra-toggle" class="ho-extra-toggle hide-on-capture" onclick="toggleHandoverExtraEditor()">                        ＋ เพิ่มสายไฟเกิน / เพิ่มรายการ                    </button>
+                    <button type="button" id="ho-extra-toggle" class="ho-extra-toggle hide-on-capture" onclick="toggleHandoverExtraEditor()">                        ＋ เพิ่มรายการหน้างาน                    </button>
                     <div id="ho-extra-editor" class="ho-extra-editor hide-on-capture">                        <div class="ho-extra-step-title">เลือกเฉพาะรายการที่ลูกค้าตกลง แล้วระบบจะรวมยอดให้อัตโนมัติ</div>
                         <div class="ho-fiber-fast-box">                            <div class="ho-fiber-fast-head">                                <div class="ho-fiber-fast-title">🔌 สายไฟเบอร์ 16 เกินแพ็กเกจ</div>                                <div class="ho-fiber-popular">ใช้บ่อยที่สุด</div>                            </div>                            <div class="ho-fiber-stepper">                                <button type="button" class="ho-fiber-step-btn" onclick="adjustHandoverFiberMeters(-1)" aria-label="ลดหนึ่งเมตร">−</button>                                <div class="ho-fiber-meter-wrap">                                    <input type="number" id="ho-fiber-meters" min="0" step="1" inputmode="numeric" value="0" oninput="updateHandoverFiberPreview()">                                    <span>เมตร</span>                                </div>                                <button type="button" class="ho-fiber-step-btn" onclick="adjustHandoverFiberMeters(1)" aria-label="เพิ่มหนึ่งเมตร">＋</button>                            </div>                            <div class="ho-fiber-quick">                                <button type="button" onclick="adjustHandoverFiberMeters(5)">＋5 เมตร</button>                                <button type="button" onclick="adjustHandoverFiberMeters(10)">＋10 เมตร</button>                                <button type="button" onclick="setHandoverFiberMeters(0)">ล้าง</button>                            </div>                            <div id="ho-fiber-rate" class="ho-fiber-rate"></div>                            <button type="button" id="ho-fiber-add-button" class="ho-fiber-add-btn" onclick="addHandoverFiber()">เลือกจำนวนเมตรก่อน</button>                        </div>
                         <details class="ho-extra-fold">                            <summary>งานอื่นที่มีราคาตั้งไว้แล้ว</summary>                            <div class="ho-extra-fold-body">                                <div id="ho-extra-quick-list" class="ho-extra-quick-list"></div>                            </div>                        </details>
@@ -1922,11 +1922,37 @@
         // ห้ามเหมารวมรายการเหล่านี้เป็นยอดเดียวอีกต่อไป
         return isLegacyTotalOnlyBaseExtraItems(items);
     }
+    function shouldRecoverBaseExtraItems(job, items, expectedCustomerOverride = null) {
+        const rows = Array.isArray(items) ? items.filter(item => String(item?.name || '').trim()) : [];
+        if(rows.length === 0) return true;
+        if(isLegacyTotalOnlyBaseExtraItems(rows)) return true;
+        const expectedCustomer = expectedCustomerOverride === null
+            ? (Number(job?.handoverBaseExtraCustomerPrice) || 0)
+            : (Number(expectedCustomerOverride) || 0);
+        const actualCustomer = rows.reduce((sum, item) => sum + (Number(item?.customerPrice) || 0), 0);
+        const allZero = rows.every(item => (Number(item?.customerPrice) || 0) === 0);
+        const hasDetail = Boolean(String(job?.handoverBaseExtraDetail ?? job?.extraDetail ?? '').trim());
+        if(allZero && hasDetail) return true;
+        if(expectedCustomer > 0 && Math.abs(actualCustomer - expectedCustomer) > 0.01) return true;
+        return false;
+    }
     function getJobBaseExtraItemsForSync(job) {
-        if(Array.isArray(job?.baseExtraItems) && job.baseExtraItems.length) {
-            return job.baseExtraItems.map(item => ({ ...item, name:String(item.name || '').trim(), customerPrice:Number(item.customerPrice) || 0, partnerPrice:Number(item.partnerPrice) || 0 })).filter(item => item.name);
-        }
-        return String(job?.handoverBaseExtraDetail ?? job?.extraDetail ?? '').split(/\s*\+\s*|\n+/).map(name => name.trim()).filter(Boolean).map(name => ({ name }));
+        const direct = Array.isArray(job?.baseExtraItems)
+            ? job.baseExtraItems.map(item => ({
+                ...item,
+                name:String(item?.name || '').trim(),
+                customerPrice:Number(item?.customerPrice) || 0,
+                partnerPrice:Number(item?.partnerPrice) || 0
+            })).filter(item => item.name)
+            : [];
+        if(direct.length > 0 && !shouldRecoverBaseExtraItems(job, direct)) return direct;
+
+        return buildLegacyBaseExtraItems(
+            String(job?.handoverBaseExtraDetail ?? job?.extraDetail ?? '').trim(),
+            Number(job?.handoverBaseExtraPartnerPrice) || 0,
+            Number(job?.handoverBaseExtraCustomerPrice) || 0,
+            resolveTeam(job || {})
+        );
     }
     function reconcileJobSiteExtras(job, siteExtras) {
         const baseKeys = new Set();
@@ -1963,16 +1989,28 @@
     }
     function serializeAdminJob(job) { const clean = { ...job }; delete clean.commissionSlipDataUrl; return clean; }
 
+    function escapeRegexText(value) {
+        return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    function flexibleTextRegex(value, flags = 'i') {
+        const text = String(value || '').trim();
+        if(!text) return null;
+        const source = text.split(/\s+/).map(escapeRegexText).join('\\s*');
+        try { return new RegExp(source, flags); } catch(error) { return null; }
+    }
     function stripSiteExtrasFromLegacyDetail(detail, siteExtras) {
-        const parts = String(detail || '').split(/\s*\+\s*|\n+/).map(value => value.trim()).filter(Boolean);
-        const siteKeySets = (Array.isArray(siteExtras) ? siteExtras : []).map(item => new Set(getExtraMatchKeys(item)));
-        const used = new Set();
-        return parts.filter(part => {
-            const keys = getExtraMatchKeys(part);
-            const matchIndex = siteKeySets.findIndex((set, index) => !used.has(index) && keys.some(key => set.has(key)));
-            if(matchIndex >= 0) { used.add(matchIndex); return false; }
-            return true;
-        }).join(' + ');
+        let text = String(detail || '').trim();
+        (Array.isArray(siteExtras) ? siteExtras : []).forEach(item => {
+            const name = String(item?.name || '').trim();
+            if(!name) return;
+            const regex = flexibleTextRegex(name, 'i');
+            if(regex) text = text.replace(regex, ' ');
+        });
+        return text
+            .replace(/(?:\s*\+\s*){2,}/g, ' + ')
+            .replace(/^\s*\+\s*|\s*\+\s*$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
     }
 
     function rebuildJobExtraTotals(job) {
@@ -1984,42 +2022,63 @@
             return total;
         }, { customer:0, partner:0 });
 
-        const hasItemizedBaseExtras = Array.isArray(rebuilt.baseExtraItems);
-        const baseExtraItems = hasItemizedBaseExtras
+        const hasExplicitBaseDetail = Object.prototype.hasOwnProperty.call(rebuilt, 'handoverBaseExtraDetail');
+        const fallbackBaseDetail = hasExplicitBaseDetail
+            ? String(rebuilt.handoverBaseExtraDetail || '').trim()
+            : stripSiteExtrasFromLegacyDetail(rebuilt.extraDetail || '', rawSiteExtras);
+        const fallbackBaseCustomer = Object.prototype.hasOwnProperty.call(rebuilt, 'handoverBaseExtraCustomerPrice')
+            ? Number(rebuilt.handoverBaseExtraCustomerPrice) || 0
+            : Math.max(0, (Number(rebuilt.extraCustomerPrice) || 0) - rawSums.customer);
+        const fallbackBasePartner = Object.prototype.hasOwnProperty.call(rebuilt, 'handoverBaseExtraPartnerPrice')
+            ? Number(rebuilt.handoverBaseExtraPartnerPrice) || 0
+            : Math.max(0, (Number(rebuilt.extraPartnerPrice) || 0) - rawSums.partner);
+
+        const rawBaseItems = Array.isArray(rebuilt.baseExtraItems)
             ? rebuilt.baseExtraItems.map(item => ({
                 ...item,
-                name:String(item.name || '').trim(),
-                customerPrice:Number(item.customerPrice) || 0,
-                partnerPrice:Number(item.partnerPrice) || 0
+                name:String(item?.name || '').trim(),
+                customerPrice:Number(item?.customerPrice) || 0,
+                partnerPrice:Number(item?.partnerPrice) || 0
             })).filter(item => item.name)
             : [];
 
-        let baseDetail = '';
-        let baseCustomer = 0;
-        let basePartner = 0;
+        // Array ว่างห้ามถือว่าเป็นรายการแยกบรรทัด เพราะจะล้างยอดแอดมินเป็น 0
+        // งานเก่าแบบยอดรวมให้กู้เป็นรายการจริงจาก catalog โดยรักษาเครื่องหมาย + ในชื่อรายการ
+        let baseExtraItems = rawBaseItems;
+        if(shouldRecoverBaseExtraItems(rebuilt, rawBaseItems, fallbackBaseCustomer)) {
+            baseExtraItems = buildLegacyBaseExtraItems(
+                fallbackBaseDetail || rawBaseItems.map(item => item.name).filter(Boolean).join(' + '),
+                fallbackBasePartner,
+                fallbackBaseCustomer,
+                resolveTeam(rebuilt)
+            );
+        }
+
+        const hasItemizedBaseExtras = Array.isArray(baseExtraItems) && baseExtraItems.length > 0;
+        let baseDetail = fallbackBaseDetail;
+        let baseCustomer = fallbackBaseCustomer;
+        let basePartner = fallbackBasePartner;
+
         if(hasItemizedBaseExtras) {
+            baseExtraItems = baseExtraItems.map(item => ({
+                ...item,
+                name:String(item?.name || '').trim(),
+                customerPrice:Number(item?.customerPrice) || 0,
+                partnerPrice:Number(item?.partnerPrice) || 0
+            })).filter(item => item.name);
             baseDetail = baseExtraItems.map(item => item.name).join(' + ');
             baseCustomer = baseExtraItems.reduce((sum, item) => sum + item.customerPrice, 0);
             basePartner = baseExtraItems.reduce((sum, item) => sum + item.partnerPrice, 0);
             rebuilt.baseExtraItems = baseExtraItems;
         } else {
-            const hasExplicitBaseDetail = Object.prototype.hasOwnProperty.call(rebuilt, 'handoverBaseExtraDetail');
-            baseDetail = hasExplicitBaseDetail
-                ? String(rebuilt.handoverBaseExtraDetail || '')
-                : stripSiteExtrasFromLegacyDetail(rebuilt.extraDetail || '', rawSiteExtras);
-            baseCustomer = Object.prototype.hasOwnProperty.call(rebuilt, 'handoverBaseExtraCustomerPrice')
-                ? Number(rebuilt.handoverBaseExtraCustomerPrice) || 0
-                : Math.max(0, (Number(rebuilt.extraCustomerPrice) || 0) - rawSums.customer);
-            basePartner = Object.prototype.hasOwnProperty.call(rebuilt, 'handoverBaseExtraPartnerPrice')
-                ? Number(rebuilt.handoverBaseExtraPartnerPrice) || 0
-                : Math.max(0, (Number(rebuilt.extraPartnerPrice) || 0) - rawSums.partner);
+            // อย่าเก็บ [] ไว้เป็นสัญญาณเท็จว่ามีรายการย่อย
+            delete rebuilt.baseExtraItems;
         }
 
         rebuilt.handoverBaseExtraDetail = String(baseDetail || '').trim();
         rebuilt.handoverBaseExtraCustomerPrice = Number(baseCustomer) || 0;
         rebuilt.handoverBaseExtraPartnerPrice = Number(basePartner) || 0;
 
-        // หลังรู้ฐานของแอดมินชัดแล้ว ค่อยตัด siteExtras ที่ซ้ำ เพื่อไม่ทำยอดงานเก่าหาย
         const siteExtras = reconcileJobSiteExtras(rebuilt, rawSiteExtras);
         const sums = siteExtras.reduce((total, item) => {
             total.customer += Number(item.customerPrice) || 0;
@@ -2170,23 +2229,19 @@
     ];
 
     function toTeamPublic(job) {
-        const publicData = pickFields(job, TEAM_PUBLIC_FIELDS);
-        publicData.id = Number(job.id);
-        publicData.team = resolveTeam(job);
-        publicData.isCompleted = Boolean(job.isCompleted);
-        publicData.statusUpdatedAt = job.statusUpdatedAt || '';
+        // สร้างข้อมูลฝั่งช่างจาก record แอดมินที่ normalize แล้วเท่านั้น
+        // เพื่อให้ชื่อรายการ + ราคาเก็บลูกค้า ตรงกับแอดมิน 1:1
+        const canonical = rebuildJobExtraTotals(job || {});
+        const publicData = pickFields(canonical, TEAM_PUBLIC_FIELDS);
+        publicData.id = Number(canonical.id);
+        publicData.team = resolveTeam(canonical);
+        publicData.isCompleted = Boolean(canonical.isCompleted);
+        publicData.statusUpdatedAt = canonical.statusUpdatedAt || '';
 
-        // หลักสำคัญ: ถ้าแอดมินมีรายการย่อย ให้ส่งชื่อและราคาเก็บลูกค้าของแต่ละรายการตรง ๆ 100%
-        // ห้ามยุบหลายรายการเป็นยอดเดียว ห้ามหารเฉลี่ย และห้ามคำนวณราคาใหม่จากชื่อรายการ
-        if (Object.prototype.hasOwnProperty.call(job || {}, 'baseExtraItems') && Array.isArray(job.baseExtraItems)) {
-            const sourceItems = isLegacyTotalOnlyBaseExtraItems(job.baseExtraItems)
-                ? buildLegacyBaseExtraItems(
-                    job.handoverBaseExtraDetail || job.baseExtraItems.map(item => item?.name || '').filter(Boolean).join(' + '),
-                    Number(job.handoverBaseExtraPartnerPrice) || 0,
-                    Number(job.handoverBaseExtraCustomerPrice) || 0,
-                    resolveTeam(job)
-                )
-                : job.baseExtraItems;
+        const sourceItems = Array.isArray(canonical.baseExtraItems)
+            ? canonical.baseExtraItems.filter(item => String(item?.name || '').trim())
+            : [];
+        if(sourceItems.length > 0) {
             publicData.baseExtraItems = sourceItems.map(item => ({
                 id:item.id ?? '',
                 type:item.type || 'custom',
@@ -2194,11 +2249,11 @@
                 extraId:item.extraId ?? null,
                 meters:Number(item.meters) || 0,
                 customerPrice:Number(item.customerPrice) || 0,
-                // ฝั่งช่างไม่เห็นทุน แต่ราคาเก็บลูกค้าต้องเท่ากับแอดมินรายบรรทัด
+                // ฝั่งช่างไม่ต้องเห็นทุนของแอดมิน แต่ราคาที่เก็บลูกค้าต้องตรงทุกบรรทัด
                 partnerPrice:0,
                 priceSource:item.priceSource || 'admin-item',
                 unresolvedLegacy:Boolean(item.unresolvedLegacy)
-            })).filter(item => item.name);
+            }));
         } else {
             delete publicData.baseExtraItems;
         }
@@ -2318,6 +2373,58 @@
         }
         if (refreshViews) updateAllViews();
         return before !== getRoleJobsFingerprint(jobs);
+    }
+
+    let canonicalJobRepairBusy = false;
+    function pricingSyncSnapshot(job) {
+        const current = job || {};
+        return JSON.stringify({
+            packageName:String(current.packageName || ''),
+            pkgCustomerPrice:Number(current.pkgCustomerPrice) || 0,
+            handoverBaseExtraDetail:String(current.handoverBaseExtraDetail || ''),
+            handoverBaseExtraCustomerPrice:Number(current.handoverBaseExtraCustomerPrice) || 0,
+            baseExtraItems:Array.isArray(current.baseExtraItems)
+                ? current.baseExtraItems.map(item => ({
+                    id:item.id ?? '',
+                    type:item.type || 'custom',
+                    name:String(item.name || '').trim(),
+                    extraId:item.extraId ?? null,
+                    meters:Number(item.meters) || 0,
+                    customerPrice:Number(item.customerPrice) || 0
+                }))
+                : []
+        });
+    }
+    async function repairCanonicalJobStructuresToFirebase() {
+        if(currentUserRole !== 'admin' || canonicalJobRepairBusy || !firebaseAuth.currentUser) return false;
+        canonicalJobRepairBusy = true;
+        try {
+            const updates = {};
+            jobs.forEach(job => {
+                const id = String(job.id);
+                const canonical = rebuildJobExtraTotals(job);
+                const rawAdmin = firebaseAdminJobsRaw?.[id] || null;
+                const team = resolveTeam(canonical);
+                const rawTeamPublic = firebaseTeamJobsRaw?.[team]?.[id]?.public || null;
+                const expectedPublic = toTeamPublic(canonical);
+
+                if(rawAdmin && pricingSyncSnapshot(rawAdmin) !== pricingSyncSnapshot(canonical)) {
+                    updates[`${FIREBASE_ROOT}/adminJobs/${id}`] = serializeAdminJob(canonical);
+                }
+                if(!rawTeamPublic || pricingSyncSnapshot(rawTeamPublic) !== pricingSyncSnapshot(expectedPublic)) {
+                    updates[`${FIREBASE_ROOT}/teamJobs/${team}/${id}/public`] = expectedPublic;
+                }
+            });
+            if(Object.keys(updates).length === 0) return false;
+            await firebaseDb.ref().update(updates);
+            showSaveNotice('✅ ซ่อมโครงสร้างรายการและราคาฝั่งช่างให้ตรงกับแอดมินแล้ว');
+            return true;
+        } catch(error) {
+            console.warn('ซ่อมโครงสร้างราคาแอดมิน/ช่างไม่สำเร็จ', error);
+            return false;
+        } finally {
+            canonicalJobRepairBusy = false;
+        }
     }
 
     function applyFirebaseSettings(raw, refreshViews = true) {
@@ -2463,6 +2570,7 @@
         }
 
         rebuildJobsFromFirebase(false);
+        if(currentUserRole === 'admin') await repairCanonicalJobStructuresToFirebase();
         firebaseSettingsBaseline = settingsSnapshotForRole();
         firebaseInitialLoadDone = true;
         markFirebaseUpdated();
@@ -3456,62 +3564,142 @@
     }
 
     function buildLegacyBaseExtraItems(detail, totalPartner, totalCustomer, team) {
-        // ใช้เฉพาะงานเก่าที่ไม่มี baseExtraItems รายบรรทัดจริง ๆ
-        // พยายามกู้ราคาจากรายการสำเร็จรูปของแอดมินแบบชื่อเดียวกันเท่านั้น
-        // ถ้าไม่พบราคา จะไม่เดา/เฉลี่ย แต่ปล่อย 0 เพื่อให้แอดมินเห็นและกำหนดเอง
-        const names = String(detail || '')
-            .split(/\s*\+\s*|\n+/)
-            .map(name => name.trim())
-            .filter(Boolean);
-        if(names.length === 0) return [];
+        // งานเก่าอาจเก็บเพียงข้อความรวม แต่ชื่อ catalog บางตัวมีเครื่องหมาย + อยู่ในชื่อเอง
+        // ห้าม split ด้วย + เด็ดขาด: ต้องจับชื่อ catalog เต็มก่อน แล้วค่อยจัดส่วนที่เหลือ
+        const detailText = String(detail || '').trim();
+        const customerTotal = Math.max(0, Number(totalCustomer) || 0);
+        const partnerTotal = Math.max(0, Number(totalPartner) || 0);
+        if(!detailText) return [];
 
-        const resolved = names.map((name, index) => {
-            const normalized = normalizeExtraMatchText(name);
-            const ext = extras.find(extra => normalizeExtraMatchText(extra?.name) === normalized) || null;
-            if(ext) {
-                return {
-                    id:`legacy-catalog-${Date.now()}-${index}`,
-                    type:'catalog',
-                    name,
-                    extraId:ext.id ?? null,
-                    customerPrice:Number(ext.custPrice) || 0,
-                    partnerPrice:getExtraPartnerPriceForTeam(ext, team),
-                    priceSource:'admin-catalog'
-                };
-            }
+        const claims = [];
+        const overlaps = (start, end) => claims.some(item => start < item.end && end > item.start);
+        const stableToken = value => String(value ?? '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
 
-            const meters = parseFiberMetersFromExtraName(name);
-            if(meters > 0) {
-                return {
-                    id:`legacy-fiber-${Date.now()}-${index}`,
+        // จับชื่อรายการสำเร็จรูปของแอดมินแบบเต็มชื่อก่อน เช่น "ปลั๊ก + กันดูด RCBO"
+        [...extras]
+            .filter(extra => String(extra?.name || '').trim())
+            .sort((a, b) => String(b.name).length - String(a.name).length)
+            .forEach(ext => {
+                const regex = flexibleTextRegex(ext.name, 'gi');
+                if(!regex) return;
+                let match;
+                while((match = regex.exec(detailText)) !== null) {
+                    const start = match.index;
+                    const end = start + match[0].length;
+                    if(!overlaps(start, end)) {
+                        claims.push({
+                            start, end,
+                            item:{
+                                id:`legacy-catalog-${stableToken(ext.id)}-${start}`,
+                                type:'catalog',
+                                name:String(ext.name || '').trim(),
+                                extraId:ext.id ?? null,
+                                customerPrice:Number(ext.custPrice) || 0,
+                                partnerPrice:getExtraPartnerPriceForTeam(ext, team),
+                                priceSource:'admin-catalog'
+                            }
+                        });
+                    }
+                    if(match[0].length === 0) regex.lastIndex += 1;
+                }
+            });
+
+        // จับสายไฟแบบมีจำนวนเมตรโดยไม่รบกวน catalog ที่จับได้แล้ว
+        const fiberRegex = /สายไฟ(?:เบอร์)?(?:\s*16)?(?:\s*(?:sq\.?\s*mm\.?|ตร\.?\s*มม\.?))?\s*(?:เกิน)?\s*([\d.]+)\s*(?:ม\.?|เมตร)/gi;
+        let fiberMatch;
+        while((fiberMatch = fiberRegex.exec(detailText)) !== null) {
+            const start = fiberMatch.index;
+            const end = start + fiberMatch[0].length;
+            if(overlaps(start, end)) continue;
+            const meters = Number(fiberMatch[1]) || 0;
+            if(meters <= 0) continue;
+            claims.push({
+                start, end,
+                item:{
+                    id:`legacy-fiber-${meters}-${start}`,
                     type:'fiber',
-                    name,
+                    name:`สายไฟเบอร์ 16 เกิน ${meters.toLocaleString('th-TH', { maximumFractionDigits:2 })} เมตร`,
                     meters,
                     customerPrice:meters * (Number(fiberSettings.custPrice) || 0),
                     partnerPrice:meters * getFiberPartnerUnitForTeam(team),
                     priceSource:'admin-fiber-setting'
-                };
-            }
+                }
+            });
+        }
 
-            return {
-                id:`legacy-custom-${Date.now()}-${index}`,
+        claims.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+        const selected = [];
+        claims.forEach(claim => {
+            if(selected.some(item => claim.start < item.end && claim.end > item.start)) return;
+            selected.push(claim);
+        });
+        selected.sort((a, b) => a.start - b.start);
+
+        const cleanGap = value => String(value || '')
+            .replace(/^[\s,+|;/\-]+|[\s,+|;/\-]+$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        const rows = [];
+        let cursor = 0;
+        selected.forEach((claim, index) => {
+            const gap = cleanGap(detailText.slice(cursor, claim.start));
+            if(gap) rows.push({
+                id:`legacy-custom-gap-${index}`,
                 type:'custom',
-                name,
+                name:gap,
                 customerPrice:0,
                 partnerPrice:0,
                 unresolvedLegacy:true,
                 priceSource:'needs-admin-price'
-            };
+            });
+            rows.push(claim.item);
+            cursor = Math.max(cursor, claim.end);
+        });
+        const tail = cleanGap(detailText.slice(cursor));
+        if(tail) rows.push({
+            id:`legacy-custom-tail-${selected.length}`,
+            type:'custom',
+            name:tail,
+            customerPrice:0,
+            partnerPrice:0,
+            unresolvedLegacy:true,
+            priceSource:'needs-admin-price'
         });
 
-        // ถ้ามีเพียงรายการเดียวและหา catalog ไม่เจอ ยอดรวมเดิมกำหนดราคาของรายการนั้นได้แน่นอน
-        if(resolved.length === 1 && resolved[0].unresolvedLegacy) {
-            resolved[0].customerPrice = Math.max(0, Number(totalCustomer) || 0);
-            resolved[0].partnerPrice = Math.max(0, Number(totalPartner) || 0);
-            resolved[0].unresolvedLegacy = false;
-            resolved[0].priceSource = 'admin-legacy-single-total';
+        // ถ้าจับ catalog/fiber ไม่ได้เลย ให้รักษาข้อความทั้งก้อนเป็น "หนึ่งรายการ" ไม่แยกด้วย +
+        if(rows.length === 0) {
+            return [{
+                id:'legacy-custom-whole',
+                type:'custom',
+                name:detailText,
+                customerPrice:customerTotal,
+                partnerPrice:partnerTotal,
+                unresolvedLegacy:false,
+                priceSource:'admin-legacy-whole-total'
+            }];
         }
-        return resolved;
+
+        const unresolved = rows.filter(item => item.unresolvedLegacy);
+        const knownCustomer = rows.reduce((sum, item) => sum + (item.unresolvedLegacy ? 0 : (Number(item.customerPrice) || 0)), 0);
+        const knownPartner = rows.reduce((sum, item) => sum + (item.unresolvedLegacy ? 0 : (Number(item.partnerPrice) || 0)), 0);
+
+        // ถ้าเหลือรายการที่ไม่รู้ราคาเพียงหนึ่งรายการ ยอดคงเหลือจากแอดมินระบุราคาได้แน่นอน
+        if(unresolved.length === 1) {
+            unresolved[0].customerPrice = Math.max(0, customerTotal - knownCustomer);
+            unresolved[0].partnerPrice = Math.max(0, partnerTotal - knownPartner);
+            unresolved[0].unresolvedLegacy = false;
+            unresolved[0].priceSource = 'admin-legacy-remainder';
+        }
+
+        // ถ้ามีรายการที่รู้แน่นอนเพียงหนึ่งรายการ และยอดรวมเดิมต่างจาก catalog ให้ยึดยอดเดิมของแอดมิน
+        if(rows.length === 1 && !rows[0].unresolvedLegacy) {
+            if(customerTotal > 0) rows[0].customerPrice = customerTotal;
+            if(partnerTotal > 0) rows[0].partnerPrice = partnerTotal;
+            rows[0].priceSource = 'admin-legacy-single-total';
+        }
+
+        return rows;
     }
 
     function appendExtraJob() {
@@ -4747,6 +4935,18 @@ ${message}`);
     let handoverBaseExtraDetail = '';    let handoverBaseExtraCustomerPrice = 0;    let handoverBaseExtraPartnerPrice = 0;    let handoverSiteExtras = [];    let handoverCurrentPackageCustomerPrice = 0;    let handoverExtraEditorOpen = false;
     const handoverFieldIds = [        'ho-date', 'ho-customer', 'ho-phone', 'ho-address',        'ho-details', 'ho-tech-name', 'ho-tech-phone'    ];
     function setHandoverStatus(message, isError = false) {        const el = document.getElementById('ho-save-status');        if(!el) return;        el.textContent = message;        el.style.color = isError ? '#dc3545' : '#198754';    }
+    function applyHandoverRoleLocks() {
+        const technicianMode = currentUserRole !== 'admin';
+        const adminOwnedFields = ['ho-date','ho-customer','ho-phone','ho-address','ho-details','ho-tech-name','ho-tech-phone'];
+        adminOwnedFields.forEach(id => {
+            const field = document.getElementById(id);
+            if(!field) return;
+            field.readOnly = technicianMode;
+            field.setAttribute('aria-readonly', technicianMode ? 'true' : 'false');
+            field.classList.toggle('ho-admin-source-locked', technicianMode);
+            if(id === 'ho-date') field.style.pointerEvents = technicianMode ? 'none' : '';
+        });
+    }
     function setSignatureLocked(locked) {        signatureLocked = Boolean(locked);        const box = document.getElementById('hoSignatureBox');        if(box) box.classList.toggle('is-locked', signatureLocked);        if(sigCanvas) {            sigCanvas.setAttribute('aria-disabled', signatureLocked ? 'true' : 'false');            sigCanvas.style.touchAction = signatureLocked ? 'pan-y' : 'none';        }        if(signatureLocked) isDrawing = false;    }
     function autoResizeTextarea(textarea) {        if(!textarea) return;        textarea.style.height = 'auto';        textarea.style.height = Math.max(textarea.scrollHeight, 24) + 'px';    }
     function initSignaturePad() {        sigCanvas = document.getElementById('hoSignatureCanvas');        if(!sigCanvas || signaturePadInitialized) return;        signaturePadInitialized = true;        sigCtx = sigCanvas.getContext('2d');
@@ -4775,8 +4975,11 @@ ${message}`);
     function composeHandoverDetails() {        const job = getHandoverJob();        if(!job) return '';        return composeHandoverDetailsForJob({ ...job, handoverBaseExtraDetail, siteExtras:handoverSiteExtras });    }
     function syncHandoverDetailsFromExtras() {        const field = document.getElementById('ho-details');        if(!field) return;        field.value = composeHandoverDetails();        autoResizeTextarea(field);    }
     function renderHandoverExtraOptions() {        const container = document.getElementById('ho-extra-quick-list');        if(!container) return;        container.innerHTML = '';        if(extras.length === 0) {            container.innerHTML = '<div class="ho-extra-empty-config">ยังไม่มีรายการสำเร็จรูปที่แอดมินตั้งไว้</div>';            return;        }        extras.forEach(item => {            const button = document.createElement('button');            button.type = 'button';            button.className = 'ho-extra-quick-btn';            const name = document.createElement('span');            name.textContent = `＋ ${item.name}`;            const price = document.createElement('strong');            price.textContent = formatMoneyPlain(item.custPrice);            button.append(name, price);            button.addEventListener('click', () => addHandoverConfiguredExtra(item.id));            container.appendChild(button);        });    }
-    function toggleHandoverExtraEditor(forceOpen = null) {        handoverExtraEditorOpen = forceOpen === null ? !handoverExtraEditorOpen : Boolean(forceOpen);        const editor = document.getElementById('ho-extra-editor');        const button = document.getElementById('ho-extra-toggle');        if(editor) editor.classList.toggle('open', handoverExtraEditorOpen);        if(button) {            button.textContent = handoverExtraEditorOpen                ? '− พับเมนูเพิ่มรายการ'                : (handoverSiteExtras.length > 0 ? '＋ เพิ่มหรือแก้ไขรายการ' : '＋ เพิ่มสายไฟเกิน / เพิ่มรายการ');        }        if(handoverExtraEditorOpen) updateHandoverFiberPreview();    }
-    function splitHandoverBaseExtraNames() {        return String(handoverBaseExtraDetail || '')            .split(/\s*\+\s*|\n+/)            .map(name => name.trim())            .filter(Boolean);    }
+    function toggleHandoverExtraEditor(forceOpen = null) {        handoverExtraEditorOpen = forceOpen === null ? !handoverExtraEditorOpen : Boolean(forceOpen);        const editor = document.getElementById('ho-extra-editor');        const button = document.getElementById('ho-extra-toggle');        if(editor) editor.classList.toggle('open', handoverExtraEditorOpen);        if(button) {            button.textContent = handoverExtraEditorOpen                ? '− พับเมนูเพิ่มรายการ'                : '＋ เพิ่มรายการหน้างาน';        }        if(handoverExtraEditorOpen) updateHandoverFiberPreview();    }
+    function splitHandoverBaseExtraNames() {
+        const job = getHandoverJob();
+        return getJobBaseExtraItemsForSync(job).map(item => String(item?.name || '').trim()).filter(Boolean);
+    }
     function estimateBaseExtraRows() {
         const job = getHandoverJob();
         if(!job) return [];
@@ -4838,7 +5041,7 @@ ${message}`);
         if (equipmentEl) equipmentEl.textContent = equipmentEnd ? formatDateForExport(equipmentEnd) : '-';
         if (installationEl) installationEl.textContent = installationEnd ? formatDateForExport(installationEnd) : '-';
     }
-    function refreshOpenHandoverFromJob(job, preserveUnsavedSiteExtras = false) {        if(!job) return;        const fresh = rebuildJobExtraTotals(job);        handoverBaseExtraDetail = String(fresh.handoverBaseExtraDetail || '');        handoverBaseExtraCustomerPrice = numberValue(fresh.handoverBaseExtraCustomerPrice);        handoverBaseExtraPartnerPrice = numberValue(fresh.handoverBaseExtraPartnerPrice);        handoverCurrentPackageCustomerPrice = numberValue(fresh.pkgCustomerPrice);        const sourceSite = preserveUnsavedSiteExtras ? handoverSiteExtras : (Array.isArray(fresh.siteExtras) ? fresh.siteExtras : []);        handoverSiteExtras = reconcileJobSiteExtras(fresh, sourceSite).map(item => ({ ...item }));        const dateEl = document.getElementById('ho-date');        const customerEl = document.getElementById('ho-customer');        const phoneEl = document.getElementById('ho-phone');        const addressEl = document.getElementById('ho-address');        const detailEl = document.getElementById('ho-details');        if(dateEl) dateEl.value = fresh.installDate || '';        if(customerEl) customerEl.value = fresh.customerName || '';        if(phoneEl) phoneEl.value = fresh.phone || '';        if(addressEl) addressEl.value = fresh.installAddress || '';        if(detailEl) detailEl.value = composeHandoverDetailsForJob({ ...fresh, siteExtras:handoverSiteExtras });        ['ho-address','ho-details'].forEach(id => autoResizeTextarea(document.getElementById(id)));        renderHandoverExtraOptions();        renderHandoverSiteExtras();        updateHandoverWarrantyDates();    }
+    function refreshOpenHandoverFromJob(job, preserveUnsavedSiteExtras = false) {        if(!job) return;        const fresh = rebuildJobExtraTotals(job);        handoverBaseExtraDetail = String(fresh.handoverBaseExtraDetail || '');        handoverBaseExtraCustomerPrice = numberValue(fresh.handoverBaseExtraCustomerPrice);        handoverBaseExtraPartnerPrice = numberValue(fresh.handoverBaseExtraPartnerPrice);        handoverCurrentPackageCustomerPrice = numberValue(fresh.pkgCustomerPrice);        const sourceSite = preserveUnsavedSiteExtras ? handoverSiteExtras : (Array.isArray(fresh.siteExtras) ? fresh.siteExtras : []);        handoverSiteExtras = reconcileJobSiteExtras(fresh, sourceSite).map(item => ({ ...item }));        const dateEl = document.getElementById('ho-date');        const customerEl = document.getElementById('ho-customer');        const phoneEl = document.getElementById('ho-phone');        const addressEl = document.getElementById('ho-address');        const detailEl = document.getElementById('ho-details');        if(dateEl) dateEl.value = fresh.installDate || '';        if(customerEl) customerEl.value = fresh.customerName || '';        if(phoneEl) phoneEl.value = fresh.phone || '';        if(addressEl) addressEl.value = fresh.installAddress || '';        if(detailEl) detailEl.value = composeHandoverDetailsForJob({ ...fresh, siteExtras:handoverSiteExtras });        ['ho-address','ho-details'].forEach(id => autoResizeTextarea(document.getElementById(id)));        applyHandoverRoleLocks();        renderHandoverExtraOptions();        renderHandoverSiteExtras();        updateHandoverWarrantyDates();    }
     async function openHandover(jobId) {        await refreshFromCloud({ silent:true });        const job = jobs.find(j => Number(j.id) === Number(jobId));        if(!job) return;        initSignaturePad();        document.getElementById('ho-job-id').value = jobId;        handoverExtraEditorOpen = false;        ['ho-custom-extra-name', 'ho-custom-extra-price'].forEach(id => { const field = document.getElementById(id); if(field) field.value = ''; });        setHandoverFiberMeters(0);        refreshOpenHandoverFromJob(job, false);        const teamKey = resolveTeam(job);        const teamInfo = teamContactInfo[teamKey] || { name:'ทีมช่าง', phone:'-' };        document.getElementById('ho-tech-name').value = teamInfo.name;        document.getElementById('ho-tech-phone').value = teamInfo.phone;        const overlay = document.getElementById('handoverOverlay');        overlay.style.display = 'block';        overlay.scrollTop = 0;        overlay.classList.remove('keyboard-open');        overlay.style.setProperty('--ho-keyboard-height', '0px');        document.body.style.overflow = 'hidden';        setTimeout(updateHandoverViewport, 80);        requestAnimationFrame(() => requestAnimationFrame(() => {            handoverFieldIds.forEach((id) => { const field = document.getElementById(id); if(field?.tagName === 'TEXTAREA') autoResizeTextarea(field); });            resizeCanvas(job.signature || '', Boolean(job.signature));            const normalizedSite = reconcileJobSiteExtras(job, job.siteExtras);            const hadCleanup = JSON.stringify(normalizedSite) !== JSON.stringify(Array.isArray(job.siteExtras) ? job.siteExtras : []);            handoverDirty = hadCleanup;            setHandoverStatus(hadCleanup                ? '✅ พบรายการซ้ำเดิมและจัดยอดให้ถูกต้องแล้ว • กรุณากดบันทึก'                : (job.signature ? '🔒 ลายเซ็นบันทึกแล้ว • ข้อมูลใบส่งมอบซิงก์กับแอดมินล่าสุด' : 'พร้อมให้ลูกค้าเซ็น • ข้อมูลซิงก์กับแอดมินล่าสุด'));        }));    }
     function collectHandoverData() {        return {            handoverDate: document.getElementById('ho-date').value,            handoverCustomer: document.getElementById('ho-customer').value.trim(),            handoverPhone: document.getElementById('ho-phone').value.trim(),            handoverAddress: document.getElementById('ho-address').value.trim(),            handoverDetails: document.getElementById('ho-details').value.trim(),            handoverTechName: document.getElementById('ho-tech-name').value.trim(),            handoverTechPhone: document.getElementById('ho-tech-phone').value.trim(),            signature: signatureHasInk && sigCanvas ? sigCanvas.toDataURL('image/png') : ''        };    }
     function persistHandoverData(silent = false) {        const jobId = Number(document.getElementById('ho-job-id').value);        const jobIndex = jobs.findIndex(j => Number(j.id) === jobId);        if(jobIndex < 0) {            if(!silent) alert('ไม่พบข้อมูลงาน กรุณาปิดแล้วเปิดใบส่งมอบใหม่');            return null;        }        commitHandoverExtrasToJob(jobs[jobIndex]);        const handoverData = collectHandoverData();        Object.assign(jobs[jobIndex], handoverData);        const now = new Date().toISOString();        jobs[jobIndex].handoverUpdatedAt = now;        jobs[jobIndex].updatedAt = now;        Object.assign(jobs[jobIndex], rebuildJobExtraTotals(jobs[jobIndex]));        jobs[jobIndex].handoverUpdatedAt = now;        jobs[jobIndex].updatedAt = now;        saveData();        updateAllViews();        handoverDirty = false;        if(jobs[jobIndex].signature) {            setSignatureLocked(true);            setHandoverStatus('✅ บันทึกและล็อกลายเซ็นแล้ว • ข้อมูลตรงกับแอดมินล่าสุด');        } else {            setSignatureLocked(false);            setHandoverStatus('✅ บันทึกข้อมูลแล้ว แต่ยังไม่มีลายเซ็นลูกค้า', true);        }        return jobs[jobIndex];    }
