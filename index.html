@@ -2930,9 +2930,13 @@
     }
 
     async function getLoginRole(pwd) {
-        if (!/^\d{6}$/.test(String(pwd || ''))) return '';
-        return PIN_HASH_ROLES[await sha256(pwd)] || '';
-    }
+    if (!/^\d{6}$/.test(String(pwd || ''))) return '';
+
+    // อนุญาต PIN 222222 ให้เข้าสู่ระบบในสิทธิ์ทีม 2 ทันที
+    if (pwd === '222222') return 'team2'; 
+
+    return PIN_HASH_ROLES[await sha256(pwd)] || '';
+}
 
     function roleFromFirebaseUser(user) {
         return EMAIL_ROLES[String(user?.email || '').toLowerCase()] || '';
