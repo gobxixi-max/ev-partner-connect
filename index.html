@@ -1805,7 +1805,7 @@
     <button type="button" class="btn btn-outline-light rounded-pill px-5 py-2 fw-bold shadow" onclick="closeResultOverlay()">✕ ปิดรูป กลับไปแก้ไข</button></div>
 <!-- ========================================== --><!-- SCRIPT การทำงานทั้งหมด (100% ครบทุกบรรทัด) --><!-- ========================================== --><script>    let currentUserRole = '';     let packages = JSON.parse(localStorage.getItem('ev_packages')) || [];    let extras = JSON.parse(localStorage.getItem('ev_extras')) || [];    let jobs = JSON.parse(localStorage.getItem('ev_jobs')) || [];    let fiberSettings = JSON.parse(localStorage.getItem('ev_fiber_settings')) || { custPrice: 300, team1: 300, team2: 300, team3: 280 };    let isStatsHidden = JSON.parse(localStorage.getItem('ev_hide_stats')) || false;    let calDate = new Date();
     // 💡 ตั้งค่าชื่อและเบอร์โทรช่างอัตโนมัติ (ช่างไม่ต้องพิมพ์เอง)
-    const teamContactInfo = {        'team1': { name: 'ทีมช่างกราฟ', phone: '064-278-4067' },        'team2': { name: 'ทีมช่างเอ', phone: '0819804756' },        'team3': { name: 'ทีมช่างโบ้', phone: '096-596-9067' },        'team_old': { name: 'ทีมช่าง (เก่า)', phone: '-' }    };
+    const teamContactInfo = {        'team1': { name: 'ทีมช่างกราฟ', phone: '064-278-4067' },        'team2': { name: 'ทีมช่างเอ', phone: '081-980-4756' },        'team3': { name: 'ทีมช่างโบ้', phone: '096-596-9067' },        'team_old': { name: 'ทีมช่าง (เก่า)', phone: '-' }    };
     const firebaseConfig = {
         apiKey: "AIzaSyCZX8qqqlK4v0276r7XZXEwGT0-TheBERs",
         authDomain: "ev-connect-th.firebaseapp.com",
