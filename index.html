@@ -1498,7 +1498,12 @@
             .commission-date-filter-clear { padding:5px 8px; font-size:.66rem; }
         }
 
-    </style></head><body>
+    
+.dot-external { background:#fff; border:1px solid #64748b; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.job-card.job-external .job-card-top { background:#fff; color:#334155; border-bottom:1px solid #cbd5e1; }
+.job-card.job-external { --job-accent:#64748b; --job-accent-rgb:100,116,139; }
+.job-card.job-external::before { background:#fff; border-right:1px solid #cbd5e1; }
+</style></head><body>
 <div id="loginOverlay">
     <div class="login-shell">
         <div class="login-brand">
@@ -1560,7 +1565,7 @@
 
 
         <!-- Add Job Form (มีคำนวณ) -->        <div class="row admin-only" id="addJobSection">            <div class="col-12">                <div class="card">                    <div class="card-header bg-dark text-white fw-bold" id="jobCardHeader">📝 เพิ่มงานใหม่ (ส่งช่าง)</div>                    <div class="card-body">                        <form id="jobForm">                            <input type="hidden" id="editJobId">                            <div class="smart-paste-section" id="smartPasteDiv">                                <h6 class="text-primary fw-bold">✨ ช่องทางลัด (วางแชท)</h6>                                <textarea id="smartPasteInput" class="form-control mb-2" rows="2" placeholder="วางข้อมูลแชทลูกค้าลงที่นี่..."></textarea>                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">                                    <small class="text-muted" style="font-size: 0.75rem;">ดึงชื่อ เบอร์ วันที่ ที่อยู่ และแมพอัตโนมัติ</small>                                    <button type="button" class="btn btn-sm btn-primary fw-bold px-3" onclick="processSmartPaste()" id="btnSmartPaste">🎯 ดึงข้อมูล</button>                                </div>                            </div>
-                            <div class="row">                                <div class="col-md-4 mb-2"><div class="job-date-period-row"><div class="job-field-stack"><label class="fw-bold text-danger" for="jobInstallDate">📅 วันที่นัดติดตั้ง</label><input type="date" id="jobInstallDate" class="form-control" required></div><div class="job-field-stack"><label class="fw-bold text-danger" for="jobVisitPeriod">🕘 ช่วงเวลา</label><select id="jobVisitPeriod" class="form-select" aria-label="เลือกช่วงเวลาเข้าติดตั้ง"><option value="">ไม่ระบุ</option><option value="เช้า">ช่วงเช้า</option><option value="บ่าย">ช่วงบ่าย</option></select></div></div></div>                                <div class="col-md-4 mb-2"><label class="fw-bold">📞 เบอร์โทรศัพท์</label><input type="text" id="jobPhone" class="form-control" required></div>                                <div class="col-md-4 mb-2"><label class="fw-bold">👤 ชื่อลูกค้า</label><input type="text" id="jobCustomerName" class="form-control" placeholder=""></div>                                <div class="col-md-12 mb-2">                                    <div class="job-address-field">                                        <label class="fw-bold text-primary mb-1">🏠 ที่อยู่สำหรับออกใบส่งงานและใบรับประกัน</label>                                        <textarea id="jobInstallAddress" class="form-control" rows="2" required placeholder="กรอกที่อยู่ที่ต้องการให้แสดงในใบส่งงานและใบรับประกัน"></textarea>                                        <div id="jobAddressHint" class="job-address-helper">แอดมินตรวจและกรอกที่อยู่สำหรับเอกสารให้ครบก่อนบันทึกงาน</div>                                    </div>                                </div>                                <div class="col-md-12 mb-2"><label>ลิงก์ Google Map <span class="text-muted small">(ใช้สำหรับนำทาง)</span></label><input type="url" id="jobMapLink" class="form-control" required></div>                                <div class="col-md-12 mb-2">                                    <label class="fw-bold text-primary">👷 เลือกทีมช่าง</label>                                    <select id="jobTeam" class="form-select border-primary fw-bold" required onchange="onTeamChange(true)">                                        <option value="team1">🔵 ทีมช่างกราฟ</option>                                        <option value="team3">🟠 ทีมช่างโบ้</option>                                        <option value="team2">🟡 ทีมช่างเอ</option>                                    </select>                                </div>                                <div class="col-md-12 mb-3">                                    <label>เลือกแพ็กเกจหลัก <span class="text-muted small">(ไม่เลือกก็ได้)</span></label>                                    <select id="jobPackage" class="form-select" onchange="calculateLiveSummary()">                                        <option value="">-- ไม่เลือกแพ็กเกจ --</option>                                    </select>                                </div>                            </div>
+                            <div class="row">                                <div class="col-md-4 mb-2"><div class="job-date-period-row"><div class="job-field-stack"><label class="fw-bold text-danger" for="jobInstallDate">📅 วันที่นัดติดตั้ง</label><input type="date" id="jobInstallDate" class="form-control" required></div><div class="job-field-stack"><label class="fw-bold text-danger" for="jobVisitPeriod">🕘 ช่วงเวลา</label><select id="jobVisitPeriod" class="form-select" aria-label="เลือกช่วงเวลาเข้าติดตั้ง"><option value="">ไม่ระบุ</option><option value="เช้า">ช่วงเช้า</option><option value="บ่าย">ช่วงบ่าย</option></select></div></div></div>                                <div class="col-md-4 mb-2"><label class="fw-bold">📞 เบอร์โทรศัพท์</label><input type="text" id="jobPhone" class="form-control" required></div>                                <div class="col-md-4 mb-2"><label class="fw-bold">👤 ชื่อลูกค้า</label><input type="text" id="jobCustomerName" class="form-control" placeholder=""></div>                                <div class="col-md-12 mb-2">                                    <div class="job-address-field">                                        <label class="fw-bold text-primary mb-1">🏠 ที่อยู่สำหรับออกใบส่งงานและใบรับประกัน</label>                                        <textarea id="jobInstallAddress" class="form-control" rows="2" required placeholder="กรอกที่อยู่ที่ต้องการให้แสดงในใบส่งงานและใบรับประกัน"></textarea>                                        <div id="jobAddressHint" class="job-address-helper">แอดมินตรวจและกรอกที่อยู่สำหรับเอกสารให้ครบก่อนบันทึกงาน</div>                                    </div>                                </div>                                <div class="col-md-12 mb-2"><label>ลิงก์ Google Map <span class="text-muted small">(ใช้สำหรับนำทาง)</span></label><input type="url" id="jobMapLink" class="form-control" required></div>                                <div class="col-md-12 mb-2">                                    <label class="fw-bold text-primary">👷 เลือกทีมช่าง</label>                                    <select id="jobTeam" class="form-select border-primary fw-bold" required onchange="onTeamChange(true)">                                        <option value="team1" selected>🔵 ทีมช่างกราฟ</option>                                        <option value="team3">🟠 ทีมช่างโบ้</option>                                        <option value="team2">🟡 ทีมช่างเอ</option>                                    </select>                                </div>                                <div class="col-md-12 mb-3">                                    <label>เลือกแพ็กเกจหลัก <span class="text-muted small">(ไม่เลือกก็ได้)</span></label>                                    <select id="jobPackage" class="form-select" onchange="calculateLiveSummary()">                                        <option value="">-- ไม่เลือกแพ็กเกจ --</option>                                    </select>                                </div>                            </div>
                             <div class="extra-section mb-3">
                                 <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                                     <h6 class="text-warning-emphasis fw-bold m-0 job-extra-section-title">🛠️ งานเพิ่มเติม</h6>
@@ -1638,7 +1643,8 @@
                 <div>
                     <label for="commissionTeamSelect">เลือกทีมช่าง</label>
                     <select id="commissionTeamSelect" class="form-select border-primary" onchange="handleCommissionTeamChange()">
-                        <option value="team1">🔵 ทีมช่างกราฟ</option>
+                        <option value="team_old">⚪ ทีมช่างเก่า</option>
+                        <option value="team1" selected>🔵 ทีมช่างกราฟ</option>
                         <option value="team3">🟠 ทีมช่างโบ้</option>
                         <option value="team2">🟡 ทีมช่างเอ</option>
                     </select>
@@ -1853,7 +1859,7 @@
 
 
     const ADMIN_JOB_FIELDS = [
-        'customerName', 'phone', 'installDate', 'visitPeriod', 'installAddress', 'mapLink', 'team',
+        'customerName', 'phone', 'installDate', 'visitPeriod', 'installAddress', 'mapLink', 'team', 'customTeamName',
         'packageName', 'pkgPartnerPrice', 'pkgCustomerPrice', 'discount', 'discountSource',
         'handoverBaseExtraDetail', 'handoverBaseExtraCustomerPrice', 'handoverBaseExtraPartnerPrice', 'baseExtraItems',
         'commissionBatchId', 'commissionNotifiedAt', 'commissionPaidAt', 'workReviewedAt',
@@ -2221,7 +2227,7 @@
             .map(job => [
                 String(job.id), job.adminUpdatedAt || '', job.handoverUpdatedAt || '', job.statusUpdatedAt || '',
                 job.customerName || '', job.phone || '', job.installDate || '', job.visitPeriod || '',
-                job.installAddress || '', job.mapLink || '', job.team || '',
+                job.installAddress || '', job.mapLink || '', job.team || '', job.customTeamName || '',
                 job.packageName || '', Number(job.pkgCustomerPrice) || 0, Number(job.discount) || 0, job.discountSource || 'admin',
                 Number(job.handoverBaseExtraCustomerPrice) || 0,
                 JSON.stringify(Array.isArray(job.baseExtraItems) ? job.baseExtraItems.map(item => ({ name:item.name || '', customerPrice:Number(item.customerPrice) || 0 })) : null),
@@ -2249,7 +2255,7 @@
     }
 
     const TEAM_PUBLIC_FIELDS = [
-        'customerName', 'phone', 'installDate', 'visitPeriod', 'installAddress', 'mapLink', 'team',
+        'customerName', 'phone', 'installDate', 'visitPeriod', 'installAddress', 'mapLink', 'team', 'customTeamName',
         'packageName', 'pkgCustomerPrice', 'discount', 'discountSource', 'handoverBaseExtraDetail',
         'handoverBaseExtraCustomerPrice', 'createdAt', 'adminUpdatedAt'
     ];
@@ -2785,7 +2791,7 @@
                     if(currentUserRole === 'admin') {
                         await externalizeInlineCommissionSlips(localJobs, false);
                         const compactById = new Map(localJobs.map(job => [String(job.id), job]));
-                        jobs = jobs.map(job => compactById.has(String(job.id)) ? { ...job, ...compactById.get(String(job.id)) } : job);
+                        jobs = jobs.map(job => { const saved = compactById.get(String(job.id)); return saved && job.updatedAt === saved.updatedAt ? { ...job, ...saved } : job; });
                         jobs.forEach(job => { if(job.commissionSlipRef) delete job.commissionSlipDataUrl; });
                         storeLocalSnapshot();
                     }
@@ -3109,6 +3115,28 @@
         }
     }
 
+    async function renameJobTeamOnly(id) {
+        if (currentUserRole !== 'admin') return;
+        const job = jobs.find(j => String(j.id) === String(id));
+        if (!job) return;
+        const original = getCommissionTeamName(resolveTeam(job));
+        const input = prompt('ชื่อทีมช่างของงานนี้ (เว้นว่างเพื่อกลับไปใช้ชื่อเดิม)', job.customTeamName || original);
+        if (input === null) return;
+        const name = input.trim().slice(0, 120);
+        // Explicit rename always persists the override, including jobs already closed.
+        if (name === String(job.customTeamName || '').trim()) { updateAllViews(); return; }
+        job.customTeamName = name;
+        job.adminUpdatedAt = new Date().toISOString();
+        job.updatedAt = job.adminUpdatedAt;
+        updateAllViews();
+        try {
+            if (!await saveData()) alert('บันทึกในเครื่องแล้ว แต่ยังซิงก์ Cloud ไม่สำเร็จ');
+        } catch (error) { alert('ยังซิงก์ Cloud ไม่สำเร็จ กรุณาลองใหม่'); }
+    }
+    function isExternalJob(job) { return Boolean(String(job.customTeamName || "").trim()) || !["team1","team2","team3"].includes(resolveTeam(job)); }
+    function customTeamBadge(job, css) {
+        return '<span class="' + css + '">⚪ ' + escapeHandoverText(job.customTeamName || 'ทีมช่างเก่า') + '</span>';
+    }
     function resolveTeam(job) { if (job.team) return job.team; if (job.installDate && job.installDate.substring(0, 10) < '2026-06-18') return 'team_old'; return 'team1'; }
     function updateAllViews() { renderCalendar(); renderJobs(); if(currentUserRole === 'admin') { renderDetailData(); renderCommissionHub(); } }
 
@@ -3273,8 +3301,9 @@
             const dateKey = String(job.installDate).substring(0, 10);
             const commission = getJobCommission(job);
             commCounts[dateKey] = (commCounts[dateKey] || 0) + commission;
-            const team = resolveTeam(job);
-            const supportedTeam = ['team1', 'team2', 'team3'].includes(team);
+            if (!isAdmin && resolveTeam(job) !== currentUserRole) return;
+            const team = isExternalJob(job) ? "team_old" : resolveTeam(job);
+            const supportedTeam = true;
             if(supportedTeam) {
                 supportedJobCounts[dateKey] = (supportedJobCounts[dateKey] || 0) + 1;
                 if(job.commissionPaidAt) commissionPaidCounts[dateKey] = (commissionPaidCounts[dateKey] || 0) + 1;
@@ -3327,6 +3356,11 @@
                 totalCompleted = completedTeam3[dateStr] || 0;
             }
 
+            if (!isAdmin) {
+                totalPending += pendingOld[dateStr] || 0;
+                totalCompleted += completedOld[dateStr] || 0;
+            }
+            const externalCount = (pendingOld[dateStr] || 0) + (completedOld[dateStr] || 0);
             const totalComm = commCounts[dateStr] || 0;
             const commissionPaid = commissionPaidCounts[dateStr] || 0;
             const hasCommissionJobs = isAdmin && (supportedJobCounts[dateStr] || 0) > 0;
@@ -3335,6 +3369,7 @@
             for(let i = 0; i < t1Count; i++) cellContent += '<div class="dot-indicator dot-t1"></div>';
             for(let i = 0; i < t2Count; i++) cellContent += '<div class="dot-indicator dot-t2"></div>';
             for(let i = 0; i < t3Count; i++) cellContent += '<div class="dot-indicator dot-t3"></div>';
+            for(let i = 0; i < externalCount; i++) cellContent += '<div class="dot-indicator dot-external"></div>';
             cellContent += '</div></div>';
 
             if(totalPending > 0 || totalCompleted > 0 || hasCommissionJobs) {
@@ -3382,9 +3417,9 @@
     }
 
     function getCommissionCalendarTeamRows(dateStr) {
-        const teamOrder = ['team1', 'team3', 'team2'];
+        const teamOrder = [...new Set(['team1', 'team3', 'team2', 'team_old', ...jobs.map(commissionGroupKey)])];
         return teamOrder.map(team => {
-            const teamJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === dateStr && resolveTeam(job) === team);
+            const teamJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === dateStr && commissionGroupKey(job) === team);
             return {
                 team,
                 jobs: teamJobs,
@@ -3395,6 +3430,7 @@
     }
 
     function getCommissionTeamIcon(team) {
+        if(team === 'team_old' || String(team).startsWith('custom:')) return '⚪';
         if(team === 'team3') return '🟠';
         if(team === 'team2') return '🟡';
         return '🔵';
@@ -3405,7 +3441,7 @@
         const normalizedDate = normalizeCommissionDateKey(dateStr);
         const rows = getCommissionCalendarTeamRows(normalizedDate);
         if(rows.length === 0) {
-            showSaveNotice('วันนี้ไม่มีงานของทีมปัจจุบันให้สรุปค่าคอม', false);
+            showSaveNotice('วันนี้ไม่มีงานให้สรุปค่าคอม', false);
             return;
         }
         if(rows.length === 1) {
@@ -3422,7 +3458,7 @@
                 const statuses = [];
                 if(row.waiting) statuses.push(`ค่าคอมรอ ${row.waiting}`);
                 if(row.paid) statuses.push(`เสร็จ ${row.paid} ✅`);
-                return `<button type="button" class="calendar-commission-team-btn" onclick="openCommissionForCalendarTeam('${normalizedDate}','${row.team}')">
+                return `<button type="button" class="calendar-commission-team-btn" onclick="openCommissionForCalendarTeam('${normalizedDate}',${escapeHandoverText(JSON.stringify(row.team))})">
                     <span><span class="calendar-commission-team-name">${getCommissionTeamIcon(row.team)} ${escapeHandoverText(getCommissionTeamName(row.team))}</span><span class="calendar-commission-team-meta">${row.jobs.length} งาน • ${statuses.join(' • ') || 'ยังไม่มีสถานะ'}</span></span>
                     <span class="calendar-commission-team-arrow">›</span>
                 </button>`;
@@ -3443,7 +3479,7 @@
             resetCommissionSelection();
             return [];
         }
-        const dailyJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter && resolveTeam(job) === team);
+        const dailyJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter && commissionGroupKey(job) === team);
         const unpaid = dailyJobs.filter(job => !job.commissionPaidAt);
         selectedCommissionJobIds = new Set(unpaid.map(job => Number(job.id)));
         resetCommissionShareReady();
@@ -3456,8 +3492,9 @@
         commissionCalendarDateFilter = normalizeCommissionDateKey(dateStr);
         const teamSelect = document.getElementById('commissionTeamSelect');
         const viewSelect = document.getElementById('commissionViewSelect');
+        refreshCommissionTeamOptions();
         if(teamSelect) teamSelect.value = team;
-        const dailyJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter && resolveTeam(job) === team);
+        const dailyJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter && commissionGroupKey(job) === team);
         const unpaidJobs = dailyJobs.filter(job => !job.commissionPaidAt);
         if(viewSelect) viewSelect.value = unpaidJobs.length > 0 ? 'unnotified' : 'paid';
         selectedCommissionJobIds = new Set(unpaidJobs.map(job => Number(job.id)));
@@ -3499,7 +3536,7 @@
         const team = document.getElementById('commissionTeamSelect')?.value || 'team1';
         bar.classList.toggle('open', Boolean(commissionCalendarDateFilter));
         if(!commissionCalendarDateFilter) return;
-        const dailyJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter && resolveTeam(job) === team);
+        const dailyJobs = jobs.filter(job => normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter && commissionGroupKey(job) === team);
         const waiting = dailyJobs.filter(job => !job.commissionPaidAt).length;
         const paid = dailyJobs.filter(job => Boolean(job.commissionPaidAt)).length;
         if(title) title.textContent = `📅 ${formatCommissionCalendarDate(commissionCalendarDateFilter)} • ${getCommissionTeamName(team)}`;
@@ -3524,7 +3561,7 @@
     }
     function renderDetailData() {        if(currentUserRole !== 'admin') return;        const monthNames = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];        const tYear = calDate.getFullYear(), tMonth = calDate.getMonth();        document.getElementById('detailMonthTitle').innerText = `สรุปเดือน ${monthNames[tMonth]} ${tYear + 543}`;        const container = document.getElementById('detailListContainer'); container.innerHTML = '';        let sumCust = 0, sumPart = 0, sumComm = 0, jobCount = 0;
         const sortedJobs = [...jobs].sort((a, b) => {            const timeA = (a.installDate||"") ? new Date(a.installDate).getTime() : 0;            const timeB = (b.installDate||"") ? new Date(b.installDate).getTime() : 0;            return timeB - timeA;         });
-        sortedJobs.forEach(job => {            if(job.installDate) {                const jDate = new Date(job.installDate);                if(jDate.getFullYear() === tYear && jDate.getMonth() === tMonth) {                    const money = getJobMoneyTotals(job), custPrice = money.customer, partnerPrice = money.partner, commission = money.commission;                    sumCust += custPrice; sumPart += partnerPrice; sumComm += commission; jobCount++;                    const statusBadge = job.isCompleted ? '<span class="badge bg-white text-success border border-success">✅ เสร็จ</span>' : '<span class="badge bg-white text-primary border border-primary">⏳ รอ</span>';                    const headerBg = job.isCompleted ? 'bg-success' : 'bg-primary', cardBg = job.isCompleted ? 'bg-success-subtle bg-opacity-25' : 'bg-white';                    const borderCls = job.isCompleted ? 'border-success' : 'border-primary', nameCls = job.isCompleted ? 'text-muted text-decoration-line-through text-break' : 'text-dark text-break';                    const extraDisplay = job.extraDetail ? `<div class="text-danger mt-1 small text-break" style="font-size:0.75rem;">🛠️ <strong>เพิ่ม:</strong> ${escapeHandoverText(job.extraDetail)}</div>` : '';                    const addressDisplay = job.installAddress ? `<div class="text-secondary mt-1 small text-break" style="font-size:0.75rem;">🏠 <strong>จุดติดตั้ง:</strong> ${escapeHandoverText(job.installAddress)}</div>` : '';                                        const jobTeam = resolveTeam(job);                    let teamBadge = '';                    if(jobTeam === 'team3') teamBadge = '<span class="badge bg-white border me-1" style="color:#fd7e14; border-color:#fd7e14;">🟠 ช่างโบ้</span>';                    else if(jobTeam === 'team2') teamBadge = '<span class="badge bg-white text-warning border border-warning me-1">🟡 ทีม 2</span>';                    else if(jobTeam === 'team1') teamBadge = '<span class="badge bg-white text-primary border border-primary me-1">🔵 ช่างกราฟ</span>';                    else teamBadge = '<span class="badge bg-white text-secondary border border-secondary me-1">⚪ ช่างเก่า</span>';                                        container.innerHTML += `                        <div class="card mb-2 shadow-sm ${borderCls} overflow-hidden" style="border-width: 2px;">                            <div class="card-header ${headerBg} text-white d-flex justify-content-between align-items-center py-1 px-2">                                <span class="fw-bold" style="font-size:0.85rem;">📅 ${formatThaiDate(job.installDate)}</span> ${statusBadge}                            </div>                            <div class="card-body ${cardBg} p-2">                                <h6 class="fw-bold ${nameCls} mb-2 border-bottom pb-1">${teamBadge} ${job.customerName}</h6>                                <div class="bg-white p-1 border rounded mb-2 small shadow-sm" style="font-size:0.8rem;">                                    <div class="text-dark text-break">📦 <strong>แพ็กเกจ:</strong> ${escapeHandoverText(job.packageName || 'ไม่ได้เลือกแพ็กเกจ')}</div> ${addressDisplay} ${extraDisplay}                                </div>                                <div class="row text-center pt-1 border-top border-secondary-subtle">                                    <div class="col-4 border-end px-1"><div class="text-muted" style="font-size:0.65rem;">เก็บลูกค้า</div><div class="fw-bold text-danger" style="font-size:0.85rem;">${custPrice.toLocaleString()} ฿</div></div>                                    <div class="col-4 border-end px-1"><div class="text-muted" style="font-size:0.65rem;">ส่งช่าง(ทุน)</div><div class="fw-bold text-secondary" style="font-size:0.85rem;">${partnerPrice.toLocaleString()}</div></div>                                    <div class="col-4 px-1"><div class="text-muted" style="font-size:0.65rem;">คอมฯ</div><div class="fw-bold text-success" style="font-size:0.85rem;">${commission.toLocaleString()}</div></div>                                </div>                            </div>                        </div>`;                }            }        });        if(jobCount === 0) container.innerHTML = `<div class="text-center text-muted py-4"><h6>📭 ไม่มีงานในเดือนนี้</h6></div>`;        document.getElementById('detailCustSum').innerText = sumCust.toLocaleString() + ' ฿';        document.getElementById('detailPartSum').innerText = sumPart.toLocaleString() + ' ฿';        document.getElementById('detailCommSum').innerText = sumComm.toLocaleString() + ' ฿';    }
+        sortedJobs.forEach(job => {            if(job.installDate) {                const jDate = new Date(job.installDate);                if(jDate.getFullYear() === tYear && jDate.getMonth() === tMonth) {                    const money = getJobMoneyTotals(job), custPrice = money.customer, partnerPrice = money.partner, commission = money.commission;                    sumCust += custPrice; sumPart += partnerPrice; sumComm += commission; jobCount++;                    const statusBadge = job.isCompleted ? '<span class="badge bg-white text-success border border-success">✅ เสร็จ</span>' : '<span class="badge bg-white text-primary border border-primary">⏳ รอ</span>';                    const headerBg = job.isCompleted ? 'bg-success' : 'bg-primary', cardBg = job.isCompleted ? 'bg-success-subtle bg-opacity-25' : 'bg-white';                    const borderCls = job.isCompleted ? 'border-success' : 'border-primary', nameCls = job.isCompleted ? 'text-muted text-decoration-line-through text-break' : 'text-dark text-break';                    const extraDisplay = job.extraDetail ? `<div class="text-danger mt-1 small text-break" style="font-size:0.75rem;">🛠️ <strong>เพิ่ม:</strong> ${escapeHandoverText(job.extraDetail)}</div>` : '';                    const addressDisplay = job.installAddress ? `<div class="text-secondary mt-1 small text-break" style="font-size:0.75rem;">🏠 <strong>จุดติดตั้ง:</strong> ${escapeHandoverText(job.installAddress)}</div>` : '';                                        const jobTeam = resolveTeam(job);                    let teamBadge = '';                    if(jobTeam === 'team3') teamBadge = '<span class="badge bg-white border me-1" style="color:#fd7e14; border-color:#fd7e14;">🟠 ช่างโบ้</span>';                    else if(jobTeam === 'team2') teamBadge = '<span class="badge bg-white text-warning border border-warning me-1">🟡 ทีม 2</span>';                    else if(jobTeam === 'team1') teamBadge = '<span class="badge bg-white text-primary border border-primary me-1">🔵 ช่างกราฟ</span>';                    else teamBadge = '<span class="badge bg-white text-secondary border border-secondary me-1">⚪ ช่างเก่า</span>'; if(isExternalJob(job)) teamBadge = customTeamBadge(job, 'badge bg-white text-secondary border me-1');                                        container.innerHTML += `                        <div class="card mb-2 shadow-sm ${borderCls} overflow-hidden" style="border-width: 2px;">                            <div class="card-header ${headerBg} text-white d-flex justify-content-between align-items-center py-1 px-2">                                <span class="fw-bold" style="font-size:0.85rem;">📅 ${formatThaiDate(job.installDate)}</span> ${statusBadge}                            </div>                            <div class="card-body ${cardBg} p-2">                                <h6 class="fw-bold ${nameCls} mb-2 border-bottom pb-1">${teamBadge} ${job.customerName}</h6>                                <div class="bg-white p-1 border rounded mb-2 small shadow-sm" style="font-size:0.8rem;">                                    <div class="text-dark text-break">📦 <strong>แพ็กเกจ:</strong> ${escapeHandoverText(job.packageName || 'ไม่ได้เลือกแพ็กเกจ')}</div> ${addressDisplay} ${extraDisplay}                                </div>                                <div class="row text-center pt-1 border-top border-secondary-subtle">                                    <div class="col-4 border-end px-1"><div class="text-muted" style="font-size:0.65rem;">เก็บลูกค้า</div><div class="fw-bold text-danger" style="font-size:0.85rem;">${custPrice.toLocaleString()} ฿</div></div>                                    <div class="col-4 border-end px-1"><div class="text-muted" style="font-size:0.65rem;">ส่งช่าง(ทุน)</div><div class="fw-bold text-secondary" style="font-size:0.85rem;">${partnerPrice.toLocaleString()}</div></div>                                    <div class="col-4 px-1"><div class="text-muted" style="font-size:0.65rem;">คอมฯ</div><div class="fw-bold text-success" style="font-size:0.85rem;">${commission.toLocaleString()}</div></div>                                </div>                            </div>                        </div>`;                }            }        });        if(jobCount === 0) container.innerHTML = `<div class="text-center text-muted py-4"><h6>📭 ไม่มีงานในเดือนนี้</h6></div>`;        document.getElementById('detailCustSum').innerText = sumCust.toLocaleString() + ' ฿';        document.getElementById('detailPartSum').innerText = sumPart.toLocaleString() + ' ฿';        document.getElementById('detailCommSum').innerText = sumComm.toLocaleString() + ' ฿';    }
     // --- Admin Settings (Fiber, Package, Extra) ---
     function renderFiberSettings() {        if(currentUserRole !== 'admin') return;        document.getElementById('setFiberCust').value = fiberSettings.custPrice;        document.getElementById('setFiberT1').value = fiberSettings.team1;        document.getElementById('setFiberT3').value = fiberSettings.team3;        document.getElementById('setFiberT2').value = fiberSettings.team2;        onTeamChange();    }    async function saveFiberSettings() {        fiberSettings.custPrice = parseFloat(document.getElementById('setFiberCust').value) || 0;        fiberSettings.team1 = parseFloat(document.getElementById('setFiberT1').value) || 0;        fiberSettings.team3 = parseFloat(document.getElementById('setFiberT3').value) || 0;        fiberSettings.team2 = parseFloat(document.getElementById('setFiberT2').value) || 0;        onTeamChange();        const ok = await saveData();        showSaveNotice(ok ? "✅ บันทึกเรทสายไฟขึ้น Firebase แล้ว" : "❌ บันทึกเรทสายไฟไม่สำเร็จ", ok);    }    function onTeamChange(repriceExtras = false) {        if(currentUserRole !== 'admin') return;        if(repriceExtras) repriceJobBaseExtraItemsForTeam();        calculateLiveSummary();    }
     document.getElementById('packageForm').addEventListener('submit', function(e) {        e.preventDefault(); const id = document.getElementById('pkgId').value;        const name = document.getElementById('pkgName').value; const customerPrice = parseFloat(document.getElementById('pkgCustomerPrice').value);        const partPrice1 = parseFloat(document.getElementById('pkgPartPrice1').value); const partPrice2 = parseFloat(document.getElementById('pkgPartPrice2').value); const partPrice3 = parseFloat(document.getElementById('pkgPartPrice3').value);        if(id) { const index = packages.findIndex(p => p.id == id); packages[index] = { id: parseInt(id), name, customerPrice, partPrice1, partPrice2, partPrice3 }; document.getElementById('btnSavePkg').innerText = "บันทึกแพ็กเกจ"; document.getElementById('btnSavePkg').classList.replace('btn-warning', 'btn-secondary');        } else { packages.push({ id: Date.now(), name, customerPrice, partPrice1, partPrice2, partPrice3 }); }        e.target.reset(); document.getElementById('pkgId').value = ""; saveData(); renderPackages(); updatePackageDropdown(); calculateLiveSummary();    });    function editPackage(id) {        const pkg = packages.find(p => p.id === id);        if(pkg) {            document.getElementById('pkgId').value = pkg.id; document.getElementById('pkgName').value = pkg.name; document.getElementById('pkgCustomerPrice').value = pkg.customerPrice;            document.getElementById('pkgPartPrice1').value = pkg.partPrice1; document.getElementById('pkgPartPrice2').value = pkg.partPrice2; document.getElementById('pkgPartPrice3').value = pkg.partPrice3 || pkg.partPrice1;            document.getElementById('btnSavePkg').innerText = "บันทึกการแก้ไข"; document.getElementById('btnSavePkg').classList.replace('btn-secondary', 'btn-warning'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });        }    }    function deletePackage(id) { packages = packages.filter(p => p.id !== id); saveData(); renderPackages(); updatePackageDropdown(); calculateLiveSummary(); }    function renderPackages() {        const tbody = document.getElementById('packageTableBody'); tbody.innerHTML = '';        packages.forEach(pkg => {            const comm1 = pkg.customerPrice - pkg.partPrice1; const comm2 = pkg.customerPrice - pkg.partPrice2; const comm3 = pkg.customerPrice - (pkg.partPrice3 || pkg.partPrice1);            tbody.innerHTML += `<tr><td class="align-middle text-break" style="font-size:12px; max-width:110px;">${pkg.name}</td>                <td class="small align-middle text-nowrap"><span class="text-primary fw-bold" style="font-size:0.75rem;">🔵 ${comm1.toLocaleString()}</span><br><span class="text-warning fw-bold" style="font-size:0.75rem;">🟡 ${comm2.toLocaleString()}</span><br><span class="fw-bold" style="font-size:0.75rem; color:#fd7e14;">🟠 ${comm3.toLocaleString()}</span></td>                <td class="text-nowrap align-middle text-center"><button onclick="editPackage(${pkg.id})" class="btn btn-sm btn-warning py-0 px-1">✏️</button> <button onclick="deletePackage(${pkg.id})" class="btn btn-sm btn-danger py-0 px-1">❌</button></td></tr>`;        });    }    function updatePackageDropdown() {        const select = document.getElementById('jobPackage'), currentValue = select.value; select.innerHTML = '<option value="">-- ไม่เลือกแพ็กเกจ --</option>';        packages.forEach(pkg => { select.innerHTML += `<option value="${pkg.id}">${pkg.name}</option>`; });        if(currentValue) { const found = packages.find(p => p.id == currentValue || p.name == currentValue); if(found) select.value = found.id; }    }
@@ -4100,7 +4137,7 @@
         const batchJobs = deletingSlip ? getCommissionBatchJobs(batchId) : [];
         const batchCount = Math.max(1, batchJobs.length);
         const targetText = deletingSlip
-            ? `สลิป ${batchCount} งาน • ${getCommissionTeamName(resolveTeam(job))}`
+            ? `สลิป ${batchCount} งาน • ${getCommissionTeamName(commissionGroupKey(job))}`
             : (job.customerName || '-');
         const icon = document.querySelector('#deleteJobDialog .delete-job-icon');
         const targetLabel = document.querySelector('#deletePinStep .delete-job-target span');
@@ -4519,7 +4556,27 @@
         return true;
     }
 
+    function commissionGroupKey(job) {
+        const name = String(job.customTeamName || '').trim();
+        return name ? 'custom:' + encodeURIComponent(name).replace(/'/g, '%27') : resolveTeam(job);
+    }
+    function refreshCommissionTeamOptions() {
+        const select = document.getElementById('commissionTeamSelect');
+        if(!select) return;
+        const previous = select.value;
+        select.querySelectorAll('[data-custom-team]').forEach(el => el.remove());
+        const keys = [...new Set(jobs.map(commissionGroupKey))];
+        keys.forEach(key => {
+            if(Array.from(select.options).some(option => option.value === key)) return;
+            const option = new Option(getCommissionTeamName(key), key);
+            option.dataset.customTeam = '1';
+            select.add(option);
+        });
+        if(Array.from(select.options).some(option => option.value === previous)) select.value = previous;
+    }
     function getCommissionTeamName(team) {
+        if(team === 'team_old') return 'ทีมช่างเก่า';
+        if(String(team).startsWith('custom:')) return decodeURIComponent(team.slice(7));
         if(team === 'team3') return 'ทีมช่างโบ้';
         if(team === 'team2') return 'ทีมช่างเอ';
         return 'ทีมช่างกราฟ';
@@ -4576,7 +4633,7 @@
 
     function commissionJobsForSelectedTeam() {
         const team = document.getElementById('commissionTeamSelect')?.value || 'team1';
-        return jobs.filter(job => resolveTeam(job) === team && (!commissionCalendarDateFilter || normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter));
+        return jobs.filter(job => commissionGroupKey(job) === team && (!commissionCalendarDateFilter || normalizeCommissionDateKey(job.installDate) === commissionCalendarDateFilter));
     }
 
     function updateCommissionSummaryStrip() {
@@ -4640,6 +4697,7 @@
 
     function renderCommissionHub() {
         if(currentUserRole !== 'admin') return;
+        refreshCommissionTeamOptions();
         const container = document.getElementById('commissionHubList');
         if(!container) return;
         const team = document.getElementById('commissionTeamSelect')?.value || 'team1';
@@ -4739,7 +4797,7 @@
             const dateCompare = String(a.installDate || '').localeCompare(String(b.installDate || ''));
             return dateCompare || String(a.customerName || '').localeCompare(String(b.customerName || ''), 'th');
         });
-        const teamName = getCommissionTeamName(resolveTeam(sorted[0]));
+        const teamName = getCommissionTeamName(commissionGroupKey(sorted[0]));
         const lines = [`💰 สรุปยอดโอน ${teamName}`, ''];
         const isSingle = sorted.length === 1;
         sorted.forEach((job, index) => {
@@ -4861,8 +4919,8 @@
         if(currentUserRole !== 'admin') return;
         const selected = jobs.filter(job => selectedCommissionJobIds.has(Number(job.id)) && !job.commissionPaidAt);
         if(selected.length === 0) return showSaveNotice('⚠️ กรุณาเลือกงานก่อน', false);
-        const team = resolveTeam(selected[0]);
-        if(selected.some(job => resolveTeam(job) !== team)) return showSaveNotice('⚠️ เลือกได้ครั้งละหนึ่งทีมเท่านั้น', false);
+        const team = commissionGroupKey(selected[0]);
+        if(selected.some(job => commissionGroupKey(job) !== team)) return showSaveNotice('⚠️ เลือกได้ครั้งละหนึ่งทีมเท่านั้น', false);
         const message = buildCommissionMessage(selected);
         const result = await shareCommissionText(message, `สรุปยอดโอน ${getCommissionTeamName(team)}`);
         if(result.cancelled) return showSaveNotice('ยกเลิกการแชร์ • รายการยังอยู่ที่เดิม', false);
@@ -4881,7 +4939,7 @@ ${message}`);
     async function shareCommissionBatch(batchId) {
         const batchJobs = jobs.filter(job => String(job.commissionBatchId || `single-${job.id}`) === String(batchId));
         if(!batchJobs.length) return;
-        const result = await shareCommissionText(buildCommissionMessage(batchJobs), `สรุปยอดโอน ${getCommissionTeamName(resolveTeam(batchJobs[0]))}`);
+        const result = await shareCommissionText(buildCommissionMessage(batchJobs), `สรุปยอดโอน ${getCommissionTeamName(commissionGroupKey(batchJobs[0]))}`);
         if(result.cancelled) return showSaveNotice('ยกเลิกการแชร์ • สถานะเดิมไม่เปลี่ยน', false);
         showSaveNotice(
             result.ok
@@ -4922,8 +4980,8 @@ ${message}`);
         if(currentUserRole !== 'admin') return;
         const selected = jobs.filter(job => selectedCommissionJobIds.has(Number(job.id)) && !job.commissionPaidAt);
         if(!selected.length) return showSaveNotice('⚠️ เลือกงานที่ได้รับเงินก่อน', false);
-        const team = resolveTeam(selected[0]);
-        if(selected.some(job => resolveTeam(job) !== team)) return showSaveNotice('⚠️ เลือกได้ครั้งละหนึ่งทีมเท่านั้น', false);
+        const team = commissionGroupKey(selected[0]);
+        if(selected.some(job => commissionGroupKey(job) !== team)) return showSaveNotice('⚠️ เลือกได้ครั้งละหนึ่งทีมเท่านั้น', false);
         pendingCommissionSlipBatchId = 'selected';
         pendingCommissionSlipJobIds = selected.map(job => Number(job.id));
         pendingCommissionSlipDataUrl = '';
@@ -5076,7 +5134,7 @@ ${message}`);
         const note = document.getElementById('commissionSlipFileNote');
         if(title) title.textContent = viewOnly ? '🧾 สลิปที่บันทึกไว้' : '💵 ยืนยันเงินเข้า';
         if(subtitle) subtitle.textContent = viewOnly ? 'ดูหลักฐานที่ผูกกับชุดงานนี้' : 'แนบรูปแล้วกดบันทึกได้เลย ไม่ต้องกรอกวันที่หรือเวลา';
-        if(summary) summary.textContent = `${getCommissionTeamName(resolveTeam(batchJobs[0]))} • ${batchJobs.length} งาน`;
+        if(summary) summary.textContent = `${getCommissionTeamName(commissionGroupKey(batchJobs[0]))} • ${batchJobs.length} งาน`;
         if(amount) amount.textContent = `${total.toLocaleString()} ฿`;
         if(preview) preview.src = dataUrl;
         if(note) note.textContent = `${fileName || 'รูปสลิป'}${viewOnly && batchJobs[0]?.commissionSlipUploadedAt ? ` • แนบหลักฐาน ${formatCommissionDateTime(batchJobs[0].commissionSlipUploadedAt)}` : ''}${viewOnly ? ' • โหลดรูปเฉพาะตอนเปิดดู' : ''}`;
@@ -5247,12 +5305,12 @@ ${message}`);
         phoneInput?.focus();
     }
     function renderJobs() {        const container = document.getElementById('jobListContainer'); container.innerHTML = '';        const filterVal = document.getElementById('jobFilter').value;        const phoneQuery = normalizePhoneSearchValue(document.getElementById('jobSearchPhone')?.value || '');        const dateQuery = document.getElementById('jobSearchDate')?.value || '';        const hasQuickFilter = Boolean(phoneQuery || dateQuery);        let visibleJobCount = 0;        let isAdmin = currentUserRole === 'admin';                const sortedJobs = [...jobs].sort((a, b) => {            const timeA = a.installDate ? new Date(a.installDate).getTime() : 0;            const timeB = b.installDate ? new Date(b.installDate).getTime() : 0;            if (filterVal === 'all') {                if (a.isCompleted !== b.isCompleted) return a.isCompleted ? 1 : -1;                return a.isCompleted ? (timeB - timeA) : (timeA - timeB);            }            if (filterVal === 'pending') return timeA - timeB;            return timeB - timeA;        });
-        sortedJobs.forEach(job => {            const jobTeam = resolveTeam(job);            if (!isAdmin && jobTeam !== currentUserRole) return;            if ((filterVal === 'pending' && job.isCompleted) || (filterVal === 'completed' && !job.isCompleted)) return;            if(phoneQuery && !normalizePhoneSearchValue(job.phone).includes(phoneQuery)) return;            if(dateQuery && String(job.installDate || '').substring(0, 10) !== dateQuery) return;            visibleJobCount += 1;                        const money = getJobMoneyTotals(job);            const tCust = money.customer;            const tPart = money.partner;            const tComm = money.commission;            const siteExtraItems = Array.isArray(job.siteExtras) ? job.siteExtras : [];            const adminSiteExtraHTML = isAdmin && siteExtraItems.length > 0 ? `                <div class="job-site-extra-admin">                    <div class="job-site-extra-admin-title">🧾 รายการที่ช่างเพิ่มระหว่างติดตั้ง • แอดมินแก้/ลบได้</div>                    ${siteExtraItems.map((item, siteIndex) => {                        const customerPrice = Number(item.customerPrice) || 0;                        const partnerPrice = Number(item.partnerPrice) || 0;                        const extraCommission = customerPrice - partnerPrice;                        const costText = isTechnicianOwnedCustomExtra(item)                            ? `<span class="job-site-extra-admin-cost">ของช่างเต็มจำนวน ${customerPrice.toLocaleString()} ฿ • คอมเพิ่ม 0 ฿</span>`                            : `<span class="job-site-extra-admin-cost">ทุนช่าง ${partnerPrice.toLocaleString()} ฿ • คอมเพิ่ม ${extraCommission.toLocaleString()} ฿</span>`;                        return `<div class="job-site-extra-admin-row">                            <div class="job-site-extra-admin-name">${escapeHandoverText(item.name || '-')}</div>                            <div class="job-site-extra-admin-money">+${customerPrice.toLocaleString()} ฿${costText}</div>                            <div class="job-site-extra-admin-actions"><button type="button" class="job-site-extra-admin-edit" onclick="editAdminSiteExtra(${Number(job.id)},${siteIndex})" title="แก้รายการหน้างาน">✏️</button><button type="button" class="job-site-extra-admin-remove" onclick="removeAdminSiteExtra(${Number(job.id)},${siteIndex})" title="ลบรายการหน้างาน">×</button></div>                        </div>`;                    }).join('')}                </div>` : '';                        let teamBadge = '';            let teamThemeClass = 'job-team-old';            if(jobTeam === 'team3') {                teamBadge = '<span class="job-team-chip">🟠 ทีมช่างโบ้</span>';                teamThemeClass = 'job-team3';            }            else if(jobTeam === 'team2') {                teamBadge = '<span class="job-team-chip">🟡 ทีมช่างเอ</span>';                teamThemeClass = 'job-team2';            }            else if(jobTeam === 'team1') {                teamBadge = '<span class="job-team-chip">🔵 ทีมช่างกราฟ</span>';                teamThemeClass = 'job-team1';            }                        const completionClass = job.isCompleted ? 'job-completed' : 'job-pending';
+        sortedJobs.forEach(job => {            const jobTeam = resolveTeam(job);            if (!isAdmin && jobTeam !== currentUserRole) return;            if ((filterVal === 'pending' && job.isCompleted) || (filterVal === 'completed' && !job.isCompleted)) return;            if(phoneQuery && !normalizePhoneSearchValue(job.phone).includes(phoneQuery)) return;            if(dateQuery && String(job.installDate || '').substring(0, 10) !== dateQuery) return;            visibleJobCount += 1;                        const money = getJobMoneyTotals(job);            const tCust = money.customer;            const tPart = money.partner;            const tComm = money.commission;            const siteExtraItems = Array.isArray(job.siteExtras) ? job.siteExtras : [];            const adminSiteExtraHTML = isAdmin && siteExtraItems.length > 0 ? `                <div class="job-site-extra-admin">                    <div class="job-site-extra-admin-title">🧾 รายการที่ช่างเพิ่มระหว่างติดตั้ง • แอดมินแก้/ลบได้</div>                    ${siteExtraItems.map((item, siteIndex) => {                        const customerPrice = Number(item.customerPrice) || 0;                        const partnerPrice = Number(item.partnerPrice) || 0;                        const extraCommission = customerPrice - partnerPrice;                        const costText = isTechnicianOwnedCustomExtra(item)                            ? `<span class="job-site-extra-admin-cost">ของช่างเต็มจำนวน ${customerPrice.toLocaleString()} ฿ • คอมเพิ่ม 0 ฿</span>`                            : `<span class="job-site-extra-admin-cost">ทุนช่าง ${partnerPrice.toLocaleString()} ฿ • คอมเพิ่ม ${extraCommission.toLocaleString()} ฿</span>`;                        return `<div class="job-site-extra-admin-row">                            <div class="job-site-extra-admin-name">${escapeHandoverText(item.name || '-')}</div>                            <div class="job-site-extra-admin-money">+${customerPrice.toLocaleString()} ฿${costText}</div>                            <div class="job-site-extra-admin-actions"><button type="button" class="job-site-extra-admin-edit" onclick="editAdminSiteExtra(${Number(job.id)},${siteIndex})" title="แก้รายการหน้างาน">✏️</button><button type="button" class="job-site-extra-admin-remove" onclick="removeAdminSiteExtra(${Number(job.id)},${siteIndex})" title="ลบรายการหน้างาน">×</button></div>                        </div>`;                    }).join('')}                </div>` : '';                        let teamBadge = '';            let teamThemeClass = 'job-team-old';            if(jobTeam === 'team3') {                teamBadge = '<span class="job-team-chip">🟠 ทีมช่างโบ้</span>';                teamThemeClass = 'job-team3';            }            else if(jobTeam === 'team2') {                teamBadge = '<span class="job-team-chip">🟡 ทีมช่างเอ</span>';                teamThemeClass = 'job-team2';            }            else if(jobTeam === 'team1') {                teamBadge = '<span class="job-team-chip">🔵 ทีมช่างกราฟ</span>';                teamThemeClass = 'job-team1';            }                        if(isExternalJob(job)) { teamBadge = customTeamBadge(job, 'job-team-chip'); teamThemeClass = 'job-external'; } const completionClass = job.isCompleted ? 'job-completed' : 'job-pending';
             const paymentAwaitingReview = isAdmin && Boolean(job.commissionPaidAt) && !job.workReviewedAt;
             const paymentAwaitingClass = paymentAwaitingReview ? 'job-paid-awaiting-review' : '';
             // แสดงสถานะว่าเซฟลายเซ็นไว้หรือยัง
             const saveStatusHtml = job.signature ? `<span class="job-save-pill">✅ เซ็นแล้ว</span>` : '';
-            const paymentStatusHtml = paymentAwaitingReview ? `<span class="job-payment-pill">💵 รับเงินแล้ว • รอตรวจภาพ</span>` : '';                        let adminActionHeaderHTML = isAdmin ? `                <div class="job-admin-strip d-flex align-items-center justify-content-between flex-wrap gap-2">                    <button onclick="toggleJobStatus(${job.id})" class="btn btn-sm ${job.isCompleted ? 'btn-success' : 'btn-outline-dark'} fw-bold rounded-pill px-3">                        ${job.isCompleted ? '🔐 ปิดงานแล้ว' : '⏳ รอตรวจงาน'}                    </button>                    <div>${teamBadge}</div>                </div>` : '';
+            const paymentStatusHtml = paymentAwaitingReview ? `<span class="job-payment-pill">💵 รับเงินแล้ว • รอตรวจภาพ</span>` : '';                        let adminActionHeaderHTML = isAdmin ? `                <div class="job-admin-strip d-flex align-items-center justify-content-between flex-wrap gap-2">                    <button onclick="toggleJobStatus(${job.id})" class="btn btn-sm ${job.isCompleted ? 'btn-success' : 'btn-outline-dark'} fw-bold rounded-pill px-3">                        ${job.isCompleted ? '🔐 ปิดงานแล้ว' : '⏳ รอตรวจงาน'}                    </button>                    <div>${teamBadge} <button type="button" class="btn btn-sm btn-outline-secondary" onclick="renameJobTeamOnly(${job.id})">✏️ เปลี่ยนชื่อทีม</button></div>                </div>` : '';
             const partnerMoneyLabel = money.discountSource === 'technician' && money.discount > 0 ? 'ช่าง(หลังลด)' : 'ช่าง(ทุน)';
             let moneyDisplayHTML = isAdmin ? `                <div class="job-money-grid">                    <div class="job-money-box job-money-partner"><div class="job-money-label">${partnerMoneyLabel}</div><div class="job-money-value">${tPart.toLocaleString()}</div></div>                    <div class="job-money-box job-money-customer"><div class="job-money-label">เก็บลูกค้า</div><div class="job-money-value">${tCust.toLocaleString()} ฿</div></div>                    <div class="job-money-box job-money-commission"><div class="job-money-label">คอมฯ</div><div class="job-money-value">${formatCommission(tComm)}</div></div>                </div>            ` : `                <div class="job-cash-collect">                    <div class="job-cash-label">💵 ยอดที่ต้องเก็บเงินลูกค้าหน้างาน</div>                    <div class="job-cash-value">${tCust.toLocaleString()} ฿</div>                </div>`;
             let actionButtonsHTML = isAdmin ? `                <div class="job-admin-actions">                    <button onclick="editJobData(${job.id})" class="btn btn-sm btn-warning px-3 py-1 fw-bold">✏️ แก้ไขข้อมูล</button>                    <button onclick="deleteJob(${job.id})" class="btn btn-sm btn-outline-danger px-3 py-1 fw-bold" title="ต้องใส่รหัสลบงาน 4 หลัก">🔐 ลบงาน</button>                </div>` : '';
@@ -5379,7 +5437,7 @@ ${message}`);
         if(phoneEl) phoneEl.value = preserveUnsavedContact ? currentPhone : (forceAdminContact ? (fresh.phone || '') : (useOnsiteContact ? (fresh.handoverPhone ?? fresh.phone ?? '') : (fresh.phone || '')));
         if(addressEl) addressEl.value = preserveUnsavedContact ? currentAddress : (forceAdminContact ? (fresh.installAddress || '') : (useOnsiteContact ? (fresh.handoverAddress ?? fresh.installAddress ?? '') : (fresh.installAddress || '')));
         if(detailEl) detailEl.value = composeHandoverDetailsForJob({ ...fresh, siteExtras:handoverSiteExtras });        ['ho-address','ho-details'].forEach(id => autoResizeTextarea(document.getElementById(id)));        applyHandoverRoleLocks();        renderHandoverExtraOptions();        renderHandoverSiteExtras();        updateHandoverWarrantyDates();    }
-    async function openHandover(jobId) {        await refreshFromCloud({ silent:true });        const job = jobs.find(j => Number(j.id) === Number(jobId));        if(!job) return;        initSignaturePad();        document.getElementById('ho-job-id').value = jobId;        handoverExtraEditorOpen = false;        ['ho-custom-extra-name', 'ho-custom-extra-price'].forEach(id => { const field = document.getElementById(id); if(field) field.value = ''; });        setHandoverFiberMeters(0);        refreshOpenHandoverFromJob(job, false);        const teamKey = resolveTeam(job);        const teamInfo = teamContactInfo[teamKey] || { name:'ทีมช่าง', phone:'-' };        document.getElementById('ho-tech-name').value = teamInfo.name;        document.getElementById('ho-tech-phone').value = teamInfo.phone;        const overlay = document.getElementById('handoverOverlay');        overlay.style.display = 'block';        overlay.scrollTop = 0;        overlay.classList.remove('keyboard-open');        overlay.style.setProperty('--ho-keyboard-height', '0px');        document.body.style.overflow = 'hidden';        setTimeout(updateHandoverViewport, 80);        requestAnimationFrame(() => requestAnimationFrame(() => {            handoverFieldIds.forEach((id) => { const field = document.getElementById(id); if(field?.tagName === 'TEXTAREA') autoResizeTextarea(field); });            resizeCanvas(job.signature || '', Boolean(job.signature));            const normalizedSite = reconcileJobSiteExtras(job, job.siteExtras);            const hadCleanup = JSON.stringify(normalizedSite) !== JSON.stringify(Array.isArray(job.siteExtras) ? job.siteExtras : []);            handoverDirty = hadCleanup;            setHandoverStatus(hadCleanup                ? '✅ พบรายการซ้ำเดิมและจัดยอดให้ถูกต้องแล้ว • กรุณากดบันทึก'                : (job.signature ? '🔒 ลายเซ็นบันทึกแล้ว • ข้อมูลใบส่งมอบซิงก์กับแอดมินล่าสุด' : 'พร้อมให้ลูกค้าเซ็น • ข้อมูลซิงก์กับแอดมินล่าสุด'));        }));    }
+    async function openHandover(jobId) {        await refreshFromCloud({ silent:true });        const job = jobs.find(j => Number(j.id) === Number(jobId));        if(!job) return;        initSignaturePad();        document.getElementById('ho-job-id').value = jobId;        handoverExtraEditorOpen = false;        ['ho-custom-extra-name', 'ho-custom-extra-price'].forEach(id => { const field = document.getElementById(id); if(field) field.value = ''; });        setHandoverFiberMeters(0);        refreshOpenHandoverFromJob(job, false);        const teamKey = resolveTeam(job);        const teamInfo = teamContactInfo[teamKey] || { name:'ทีมช่าง', phone:'-' };        document.getElementById('ho-tech-name').value = job.customTeamName || teamInfo.name;        document.getElementById('ho-tech-phone').value = teamInfo.phone;        const overlay = document.getElementById('handoverOverlay');        overlay.style.display = 'block';        overlay.scrollTop = 0;        overlay.classList.remove('keyboard-open');        overlay.style.setProperty('--ho-keyboard-height', '0px');        document.body.style.overflow = 'hidden';        setTimeout(updateHandoverViewport, 80);        requestAnimationFrame(() => requestAnimationFrame(() => {            handoverFieldIds.forEach((id) => { const field = document.getElementById(id); if(field?.tagName === 'TEXTAREA') autoResizeTextarea(field); });            resizeCanvas(job.signature || '', Boolean(job.signature));            const normalizedSite = reconcileJobSiteExtras(job, job.siteExtras);            const hadCleanup = JSON.stringify(normalizedSite) !== JSON.stringify(Array.isArray(job.siteExtras) ? job.siteExtras : []);            handoverDirty = hadCleanup;            setHandoverStatus(hadCleanup                ? '✅ พบรายการซ้ำเดิมและจัดยอดให้ถูกต้องแล้ว • กรุณากดบันทึก'                : (job.signature ? '🔒 ลายเซ็นบันทึกแล้ว • ข้อมูลใบส่งมอบซิงก์กับแอดมินล่าสุด' : 'พร้อมให้ลูกค้าเซ็น • ข้อมูลซิงก์กับแอดมินล่าสุด'));        }));    }
     function collectHandoverData() {        const job = getHandoverJob();        const handoverCustomer = document.getElementById('ho-customer').value.trim();        const handoverPhone = document.getElementById('ho-phone').value.trim();        const handoverAddress = document.getElementById('ho-address').value.trim();        const contactChangedFromAdmin = currentUserRole !== 'admin' && Boolean(job) && (handoverCustomer !== String(job.customerName || '').trim() || handoverPhone !== String(job.phone || '').trim() || handoverAddress !== String(job.installAddress || '').trim());        return {            handoverDate: document.getElementById('ho-date').value,            handoverCustomer,            handoverPhone,            handoverAddress,            handoverContactOverride: contactChangedFromAdmin,            handoverDetails: document.getElementById('ho-details').value.trim(),            handoverTechName: document.getElementById('ho-tech-name').value.trim(),            handoverTechPhone: document.getElementById('ho-tech-phone').value.trim(),            signature: signatureHasInk && sigCanvas ? sigCanvas.toDataURL('image/png') : ''        };    }
     function persistHandoverData(silent = false) {        const jobId = Number(document.getElementById('ho-job-id').value);        const jobIndex = jobs.findIndex(j => Number(j.id) === jobId);        if(jobIndex < 0) {            if(!silent) alert('ไม่พบข้อมูลงาน กรุณาปิดแล้วเปิดใบส่งมอบใหม่');            return null;        }        commitHandoverExtrasToJob(jobs[jobIndex]);        const handoverData = collectHandoverData();        Object.assign(jobs[jobIndex], handoverData);        const now = new Date().toISOString();        jobs[jobIndex].handoverUpdatedAt = now;        jobs[jobIndex].updatedAt = now;        Object.assign(jobs[jobIndex], rebuildJobExtraTotals(jobs[jobIndex]));        jobs[jobIndex].handoverUpdatedAt = now;        jobs[jobIndex].updatedAt = now;        saveData();        updateAllViews();        handoverDirty = false;        if(jobs[jobIndex].signature) {            setSignatureLocked(true);            setHandoverStatus('✅ บันทึกและล็อกลายเซ็นแล้ว • ข้อมูลตรงกับแอดมินล่าสุด');        } else {            setSignatureLocked(false);            setHandoverStatus('✅ บันทึกข้อมูลแล้ว แต่ยังไม่มีลายเซ็นลูกค้า', true);        }        return jobs[jobIndex];    }
     function openHandoverSaveConfirm() {        const confirmOverlay = document.getElementById('handoverSaveConfirm');        const warning = document.getElementById('handoverNoSignatureWarning');        if(!confirmOverlay) return;
