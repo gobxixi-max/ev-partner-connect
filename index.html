@@ -1515,6 +1515,33 @@
 .job-card.job-team2 { --job-accent:#e5a100; --job-accent-rgb:229,161,0; }
 .job-card.job-team1 { --job-accent:#2563eb; --job-accent-rgb:37,99,235; }
 .job-card.job-team3 { --job-accent:#f97316; --job-accent-rgb:249,115,22; }
+
+/* Calendar hearts: fixed-size, non-overlapping, solid team colors. */
+.calendar-day .cal-heart-header { display:flex; flex-direction:row; justify-content:space-between; align-items:flex-start; gap:2px; }
+.calendar-day .cal-heart-group { display:flex; flex:1 1 0; min-width:0; flex-wrap:wrap; justify-content:flex-end; align-content:flex-start; gap:3px; padding:1px 2px 3px 0; }
+.calendar-day .dot-indicator { display:inline-flex; flex:0 0 12px; width:12px; height:12px; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:#64748b; }
+.calendar-day .cal-heart-header .cal-date-num { flex:0 0 auto; white-space:nowrap; }
+.calendar-day .dot-indicator { position:relative; }
+.calendar-day .dot-indicator svg { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 1px 1px rgba(15,23,42,.35)) drop-shadow(0 0 1.5px currentColor); }
+.calendar-day .dot-indicator::after { content:""; position:absolute; top:19%; left:19%; width:29%; height:16%; border-radius:50%; background:rgba(255,255,255,.8); transform:rotate(-35deg); pointer-events:none; }
+@media(max-width:576px) { .calendar-day .dot-indicator { width:10px; height:10px; flex-basis:10px; } .calendar-day .cal-heart-group { gap:2px; padding-right:0; } }
+.calendar-day .dot-t1 { color:#2563eb; }
+.calendar-day .dot-t2 { color:#eab308; }
+.calendar-day .dot-t3 { color:#f97316; }
+.calendar-day .dot-jack { color:#c12b98; }
+.calendar-day .dot-external { color:#ffffff; }
+.calendar-day .dot-external path { stroke:#64748b; stroke-width:1.6; }
+@media(min-width:768px) { .calendar-day .dot-indicator { width:15px; height:15px; flex-basis:15px; } }
+
+/* Crisp emoji hearts: solid mid-tone colors, fine outline and compact shadow. */
+.calendar-day .dot-t1 { color:#4285ed; --heart-edge:#2865bd; }
+.calendar-day .dot-t2 { color:#f5c52f; --heart-edge:#bd8d13; }
+.calendar-day .dot-t3 { color:#ff914d; --heart-edge:#cc642c; }
+.calendar-day .dot-jack { color:#f34fa3; --heart-edge:#c52b79; }
+.calendar-day .dot-external { color:#ffffff; --heart-edge:#8993a3; }
+.calendar-day .dot-indicator svg { filter:drop-shadow(0 1px 0.35px rgba(31,41,55,.40)); shape-rendering:geometricPrecision; }
+.calendar-day .dot-indicator path { stroke:var(--heart-edge,#8793a4); stroke-opacity:1; stroke-width:1.2; stroke-linejoin:round; }
+.calendar-day .dot-indicator::after { content:""; display:block; top:23%; left:20%; width:20%; height:11%; background:rgba(255,255,255,.78); border-radius:50%; transform:rotate(-35deg); pointer-events:none; }
 </style></head><body>
 <div id="loginOverlay">
     <div class="login-shell">
@@ -3379,13 +3406,13 @@
             const commissionPaid = commissionPaidCounts[dateStr] || 0;
             const hasCommissionJobs = isAdmin && (supportedJobCounts[dateStr] || 0) > 0;
             const paidCheck = isAdmin && commissionPaid > 0 ? ' ✅' : '';
-            let cellContent = `<div class="d-flex justify-content-between align-items-start"><div class="cal-date-num">${day}${paidCheck}</div><div class="d-flex flex-wrap justify-content-end align-content-start mt-1 pe-1" style="max-width:40px;">`;
-            for(let i = 0; i < t1Count; i++) cellContent += '<div class="dot-indicator dot-t1"></div>';
+            let cellContent = `<div class="cal-heart-header"><div class="cal-date-num">${day}${paidCheck}</div><div class="cal-heart-group">`;
+            for(let i = 0; i < t1Count; i++) cellContent += '<span class="dot-indicator dot-t1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#000000" stroke-opacity=".35" stroke-width="1" d="M12 21C10 19 2 13 2 7.8C2 2 9 1 12 6C15 1 22 2 22 7.8C22 13 14 19 12 21Z"/></svg></span>';
             const jackCount = Math.min(t2Count, jackCounts[dateStr] || 0);
-            for(let i = 0; i < jackCount; i++) cellContent += '<div class="dot-indicator dot-jack"></div>';
-            for(let i = 0; i < t2Count - jackCount; i++) cellContent += '<div class="dot-indicator dot-t2"></div>';
-            for(let i = 0; i < t3Count; i++) cellContent += '<div class="dot-indicator dot-t3"></div>';
-            for(let i = 0; i < externalCount; i++) cellContent += '<div class="dot-indicator dot-external"></div>';
+            for(let i = 0; i < jackCount; i++) cellContent += '<span class="dot-indicator dot-jack"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#000000" stroke-opacity=".35" stroke-width="1" d="M12 21C10 19 2 13 2 7.8C2 2 9 1 12 6C15 1 22 2 22 7.8C22 13 14 19 12 21Z"/></svg></span>';
+            for(let i = 0; i < t2Count - jackCount; i++) cellContent += '<span class="dot-indicator dot-t2"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#000000" stroke-opacity=".35" stroke-width="1" d="M12 21C10 19 2 13 2 7.8C2 2 9 1 12 6C15 1 22 2 22 7.8C22 13 14 19 12 21Z"/></svg></span>';
+            for(let i = 0; i < t3Count; i++) cellContent += '<span class="dot-indicator dot-t3"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#000000" stroke-opacity=".35" stroke-width="1" d="M12 21C10 19 2 13 2 7.8C2 2 9 1 12 6C15 1 22 2 22 7.8C22 13 14 19 12 21Z"/></svg></span>';
+            for(let i = 0; i < externalCount; i++) cellContent += '<span class="dot-indicator dot-external"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#000000" stroke-opacity="1" stroke-width="1" d="M12 21C10 19 2 13 2 7.8C2 2 9 1 12 6C15 1 22 2 22 7.8C22 13 14 19 12 21Z"/></svg></span>';
             cellContent += '</div></div>';
 
             if(totalPending > 0 || totalCompleted > 0 || hasCommissionJobs) {
